@@ -40,7 +40,7 @@ import UserNotifications
 
     /// Only released builds (signed by the team) update themselves; a development build would be
     /// replaced by the latest release.
-    var canUpdate: Bool { CodeSignature.isSignedByTeam }
+    var canUpdate: Bool { CodeSigning.isSignedByAppTeam }
 
     func launch() {
         guard canUpdate else { return }
@@ -104,12 +104,13 @@ import UserNotifications
             DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in self?.installPendingIfFree() }
             return
         }
-        install(pending.app, release: pending.release)
+        self.pending = nil
+        Task { await install(pending.app, release: pending.release) }
     }
 
     /// Puts the verified app where this one is and relaunches. The running app's bundle can be
     /// moved aside while it runs; the old copy is removed once the new one has started.
-    private func install(_ app: URL, release: AppRelease) {
+    private func install(_ app: URL, release: AppRelease) async {
         let target = Bundle.main.bundleURL
         let aside = target.deletingLastPathComponent()
             .appendingPathComponent(".\(target.deletingPathExtension().lastPathComponent)-\(Self.currentVersion).app")
@@ -124,11 +125,20 @@ import UserNotifications
                 throw error
             }
         } catch {
-            pending = nil
             fail(release, reason: String(localized: "Couldn’t install \(release.version) (\(target.deletingLastPathComponent().path) isn’t writable)."))
             return
         }
-        pending = nil
+        // The verified copy waited in the user's folder, where any program of the user could change
+        // it, and this app may replace its own bundle where others may not. What now sits in place
+        // is checked again before it runs.
+        let bundleID = Bundle.main.bundleIdentifier ?? AppIdentity.bundleID
+        let checked = await Task.detached { Result { try AppUpdater.verify(target, bundleID: bundleID, release: release) } }.value
+        if case .failure(let error) = checked {
+            try? fileManager.removeItem(at: target)
+            try? fileManager.moveItem(at: aside, to: target)
+            fail(release, reason: String(localized: "Couldn’t install \(release.version): \(error.localizedDescription)"))
+            return
+        }
         record(String(localized: "Installed \(release.version). Reopening."))
         Relaunch.now(opening: target, removing: aside)
     }

@@ -14,11 +14,11 @@ import ToolsmithKit
             guard let text = item.text else { return false }
             pasteboard.clearContents()
             pasteboard.setString(text, forType: .string)
-            if !plain, let url = store.blobURL(for: item), let rich = try? Data(contentsOf: url) {
+            if !plain, let rich = store.blob(for: item) {
                 pasteboard.setData(rich, forType: .rtf)
             }
         case .image:
-            guard let url = store.blobURL(for: item), let data = try? Data(contentsOf: url) else { return false }
+            guard let data = store.blob(for: item) else { return false }
             pasteboard.clearContents()
             pasteboard.setData(data, forType: .png)
             if let tiff = NSImage(data: data)?.tiffRepresentation { pasteboard.setData(tiff, forType: .tiff) }

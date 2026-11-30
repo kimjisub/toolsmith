@@ -18,9 +18,9 @@ public enum ChargeHelperIdentity {
     /// 3: macOS's limit read from powerd and lifted through the agent for a charge to 100%.
     public static let version = 3
 
-    /// A code signing requirement: Apple-anchored, this identifier, signed by our team.
+    /// A code signing requirement: this identifier, signed with our team's Developer ID.
     public static func requirement(identifier: String) -> String {
-        "anchor apple generic and identifier \"\(identifier)\" and certificate leaf[subject.OU] = \"\(teamID)\""
+        CodeSigning.developerID(identifier: identifier, team: teamID)
     }
 }
 
