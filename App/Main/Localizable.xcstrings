@@ -1035,16 +1035,6 @@
         }
       }
     },
-    "Back to the Limit" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "한도로 돌아가기"
-          }
-        }
-      }
-    },
     "Battery" : {
       "localizations" : {
         "ko" : {
@@ -1391,12 +1381,22 @@
         }
       }
     },
-    "Charge to 100% Once" : {
+    "Charge to 100%" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 번만 100% 충전"
+            "value" : "100%까지 충전"
+          }
+        }
+      }
+    },
+    "Charge to 100% now; the limit comes back when the adapter comes off." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 100%까지 충전합니다. 어댑터를 빼면 한도가 다시 적용됩니다."
           }
         }
       }
@@ -1423,6 +1423,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "충전은 %1$@ 안에 든 작은 도우미가 관리자 권한으로 다룹니다. macOS의 충전 제한만으로는 한도보다 높은 배터리를 한도까지 내리고, 정해진 몇 가지 값만 받기 때문입니다. 「설치」를 누르면 도우미가 시스템의 백그라운드 항목으로 등록되고, 시스템 설정 → 일반 → 로그인 항목에서 허용하면 동작합니다. 도우미는 충전 말고는 아무것도 하지 않고, %2$@의 요청만 받으며, 다른 충전 앱이 실행 중이면 아무것도 쓰지 않습니다. 「제거」를 누르면 충전과 macOS의 충전 제한을 원래대로 돌려놓고 지웁니다."
+          }
+        }
+      }
+    },
+    "Charging stops at this level. 100 means no limit." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 수준에서 충전을 멈춥니다. 100은 한도 없음입니다."
           }
         }
       }
@@ -2397,12 +2407,12 @@
         }
       }
     },
-    "Discharge to %lld%%" : {
+    "Discharge" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld%%까지 방전"
+            "value" : "방전"
           }
         }
       }
@@ -2783,6 +2793,16 @@
         }
       }
     },
+    "Follow the limit: charge up to %lld%% and keep it there." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한도를 따릅니다. %lld%%까지 충전하고 그 수준을 유지합니다."
+          }
+        }
+      }
+    },
     "Follows the system unless you choose one" : {
       "localizations" : {
         "ko" : {
@@ -2989,6 +3009,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기록"
+          }
+        }
+      }
+    },
+    "Hold %lld%%" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% 유지"
           }
         }
       }
@@ -5229,6 +5259,16 @@
         }
       }
     },
+    "Run the Mac from the battery down to %lld%%, then hold there." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%까지 배터리로 맥을 돌린 뒤 그 수준을 유지합니다."
+          }
+        }
+      }
+    },
     "Running" : {
       "localizations" : {
         "ko" : {
@@ -5719,16 +5759,6 @@
         }
       }
     },
-    "Stop Discharging" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "방전 멈추기"
-          }
-        }
-      }
-    },
     "Stop GIF" : {
       "localizations" : {
         "ko" : {
@@ -5975,6 +6005,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 을(를) 오디오 시스템에서 찾지 못해 시스템 출력 효과를 켜지 않았습니다. 앱 하나의 소리를 바꾸면 다시 시도합니다."
+          }
+        }
+      }
+    },
+    "The battery is already at or below %lld%%." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배터리가 이미 %lld%% 이하입니다."
           }
         }
       }
@@ -6271,6 +6311,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 맥"
+          }
+        }
+      }
+    },
+    "This Mac can’t run from the battery while plugged in." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 맥은 어댑터가 연결된 동안 배터리로 돌릴 수 없습니다."
           }
         }
       }

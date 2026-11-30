@@ -24,6 +24,15 @@ public struct PowerBreakdown: Equatable, Sendable {
     }
 }
 
+/// The battery's current as the charge controller reports it. It is signed (negative while the
+/// battery powers the Mac), but the registry hands it over unsigned: as 64 bits on most systems
+/// (`int64Value` restores the sign) and as 32 bits on some.
+public enum BatteryCurrent {
+    public static func signed(_ raw: Int64) -> Int64 {
+        raw > Int64(Int32.max) && raw <= Int64(UInt32.max) ? raw - (1 << 32) : raw
+    }
+}
+
 /// The battery, as the system and its charge controller describe it.
 public struct BatteryInfo: Equatable, Sendable {
     /// 0…100

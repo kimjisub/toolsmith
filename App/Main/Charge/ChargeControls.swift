@@ -14,7 +14,7 @@ struct ChargeControls: View {
         VStack(alignment: .leading, spacing: compact ? Space.s : Space.m) {
             if let snapshot = charge.snapshot {
                 ChargeStateView(snapshot: snapshot, tint: tint, compact: compact,
-                                choices: charge.choices, error: charge.error,
+                                error: charge.error,
                                 onLimit: { charge.setLimit($0 >= 100 ? nil : $0) },
                                 onDischarge: { charge.setDischarging($0) },
                                 onTopUp: { charge.setToppingUp($0) })
@@ -35,7 +35,6 @@ struct ChargeStateView: View {
     let snapshot: ChargeSnapshot
     var tint: Color = Brand.lavender
     var compact = false
-    let choices: [Int]
     var error: String?
     let onLimit: (Int) -> Void
     let onDischarge: (Bool) -> Void
@@ -52,7 +51,7 @@ struct ChargeStateView: View {
             if snapshot.abilities.canHold || snapshot.abilities.canDischarge {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text("Limit").font(.role(.detail)).foregroundStyle(Ink.tertiary)
-                    LimitPicker(choices: choices, selected: snapshot.limit ?? 100, tint: tint, onPick: onLimit)
+                    LimitEditor(limit: snapshot.limit, tint: tint, onSet: onLimit)
                 }
             }
             actions
@@ -105,21 +104,8 @@ struct ChargeStateView: View {
     }
 
     @ViewBuilder private var actions: some View {
-        let discharging = snapshot.activity == .discharging
-        let toppingUp = snapshot.activity == .toppingUp
-        let showDischarge = discharging || snapshot.canDischarge
-        let showTopUp = toppingUp || snapshot.canTopUp
-        if showDischarge || showTopUp {
-            HStack(spacing: Space.s) {
-                if showDischarge, let limit = snapshot.limit {
-                    ActionChip(title: discharging ? String(localized: "Stop Discharging") : String(localized: "Discharge to \(limit)%"),
-                               symbol: "arrow.down.to.line", on: discharging, tint: Status.warning) { onDischarge(!discharging) }
-                }
-                if showTopUp {
-                    ActionChip(title: toppingUp ? String(localized: "Back to the Limit") : String(localized: "Charge to 100% Once"),
-                               symbol: "bolt.fill", on: toppingUp, tint: Status.success) { onTopUp(!toppingUp) }
-                }
-            }
+        if snapshot.onAdapter && snapshot.limit != nil && snapshot.conflicts.isEmpty {
+            ChargeModeBar(snapshot: snapshot, onDischarge: onDischarge, onTopUp: onTopUp)
         }
     }
 
@@ -187,27 +173,143 @@ struct ChargeGauge: View {
 }
 
 /// The limits as a row of choices; 100 reads as "None".
-struct LimitPicker: View {
-    let choices: [Int]
-    let selected: Int?
+/// The limit, set by dragging or by typing a number. 100 means no limit. The helper hears only the
+/// value the drag ends on, not every step on the way.
+struct LimitEditor: View {
+    let limit: Int?
     let tint: Color
-    let onPick: (Int) -> Void
+    let onSet: (Int) -> Void
+
+    @State private var draft: Int?
+    @State private var text = ""
+    @FocusState private var typing: Bool
+
+    private var shown: Int { draft ?? limit ?? 100 }
 
     var body: some View {
-        HStack(spacing: Space.xs) {
-            ForEach(choices, id: \.self) { value in
-                let on = value == selected
-                Button { onPick(value) } label: {
-                    Text(value >= 100 ? String(localized: "None") : "\(value)%")
-                        .font(.role(.detail, weight: on ? .semibold : .regular).monospacedDigit())
-                        .frame(maxWidth: .infinity, minHeight: 22)
-                        .foregroundStyle(on ? Ink.onAccent : Ink.secondary)
-                        .background(on ? AnyShapeStyle(tint) : AnyShapeStyle(Fill.control),
-                                    in: RoundedRectangle(cornerRadius: Radius.xs, style: .continuous))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+        HStack(spacing: Space.m) {
+            TrackSlider(value: Double(shown), range: Double(ChargeLimit.range.lowerBound)...Double(ChargeLimit.range.upperBound), fill: tint,
+                        onChange: { draft = Int($0.rounded()) },
+                        onCommit: { if let draft { commit(draft) } })
+            HStack(spacing: Space.xs) {
+                TextField(String(localized: "Limit"), text: $text)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.role(.secondary).monospacedDigit())
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: Space.huge)
+                    .focused($typing)
+                    .onSubmit { typed() }
+                Text(verbatim: "%").font(.role(.detail)).foregroundStyle(Ink.tertiary)
             }
+            .fixedSize()
+        }
+        .onAppear {
+            text = "\(shown)"
+            // The window would otherwise put the cursor here as it opens; typing starts with a click.
+            DispatchQueue.main.async { typing = false }
+        }
+        .onChange(of: shown) { if !typing { text = "\(shown)" } }
+        .onChange(of: typing) { if !typing { typed() } }
+        .onChange(of: limit) { draft = nil }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Limit"))
+        .help(Text("Charging stops at this level. 100 means no limit."))
+    }
+
+    private func typed() {
+        guard let value = Int(text.trimmingCharacters(in: .whitespaces)) else { text = "\(shown)"; return }
+        let clamped = min(max(value, ChargeLimit.range.lowerBound), ChargeLimit.range.upperBound)
+        text = "\(clamped)"
+        if clamped != (limit ?? 100) { commit(clamped) }
+    }
+
+    private func commit(_ value: Int) {
+        draft = value
+        onSet(value)
+    }
+}
+
+/// What the battery does right now, one tap away: charge to 100% once, follow the limit, or run
+/// down to the limit on the adapter. A choice that would end at once (discharging at or below the
+/// limit, charging a full battery) is greyed out.
+struct ChargeModeBar: View {
+    let snapshot: ChargeSnapshot
+    let onDischarge: (Bool) -> Void
+    let onTopUp: (Bool) -> Void
+
+    private enum Mode: CaseIterable { case charge, limit, discharge }
+
+    private var current: Mode {
+        switch snapshot.activity {
+        case .toppingUp: return .charge
+        case .discharging: return .discharge
+        default: return .limit
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: Space.s) {
+            ForEach(Mode.allCases, id: \.self) { mode in
+                ActionChip(title: title(mode), symbol: symbol(mode), on: mode == current, tint: tint(mode)) { pick(mode) }
+                    .disabled(!enabled(mode))
+                    .opacity(enabled(mode) ? 1 : 0.4)
+                    .help(Text(hint(mode)))
+            }
+        }
+    }
+
+    private func title(_ mode: Mode) -> String {
+        switch mode {
+        case .charge: return String(localized: "Charge to 100%")
+        case .limit: return String(localized: "Hold \(snapshot.limit ?? 100)%")
+        case .discharge: return String(localized: "Discharge")
+        }
+    }
+
+    private func symbol(_ mode: Mode) -> String {
+        switch mode {
+        case .charge: return "bolt.fill"
+        case .limit: return "pause.fill"
+        case .discharge: return "arrow.down.to.line"
+        }
+    }
+
+    private func tint(_ mode: Mode) -> Color {
+        switch mode {
+        case .charge: return Status.success
+        case .limit: return Brand.lavender
+        case .discharge: return Status.warning
+        }
+    }
+
+    private func hint(_ mode: Mode) -> String {
+        let limit = snapshot.limit ?? 100
+        switch mode {
+        case .charge: return String(localized: "Charge to 100% now; the limit comes back when the adapter comes off.")
+        case .limit: return String(localized: "Follow the limit: charge up to \(limit)% and keep it there.")
+        case .discharge:
+            guard snapshot.abilities.canDischarge else { return String(localized: "This Mac can’t run from the battery while plugged in.") }
+            return snapshot.heldAboveLimit || current == .discharge
+                ? String(localized: "Run the Mac from the battery down to \(limit)%, then hold there.")
+                : String(localized: "The battery is already at or below \(limit)%.")
+        }
+    }
+
+    private func enabled(_ mode: Mode) -> Bool {
+        if mode == current { return true }
+        switch mode {
+        case .charge: return snapshot.canTopUp
+        case .limit: return true
+        case .discharge: return snapshot.canDischarge
+        }
+    }
+
+    private func pick(_ mode: Mode) {
+        guard mode != current else { return }
+        switch mode {
+        case .charge: onTopUp(true)
+        case .discharge: onDischarge(true)
+        case .limit: current == .charge ? onTopUp(false) : onDischarge(false)
         }
     }
 }

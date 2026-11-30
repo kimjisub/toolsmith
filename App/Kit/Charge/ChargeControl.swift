@@ -111,8 +111,6 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
 
 public enum ChargeLimit {
     public static let range = 20...100
-    /// The limits offered; 100 stands for none.
-    public static let choices = [50, 60, 70, 75, 80, 85, 90, 95, 100]
     /// Below this the battery always charges and the adapter always stays on, whatever was asked.
     public static let safetyFloor = 15.0
     /// AlDente's suggestion (5 to 10 points): charging resumes only after a real drop, not at every
