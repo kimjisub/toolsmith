@@ -77,6 +77,41 @@ final class CommandLineTests: XCTestCase {
         XCTAssertEqual(ChargeReport(helper: "notInstalled").text, "helper: notInstalled")
     }
 
+    func testALimitUnderTheLevelSaysHowToComeDown() throws {
+        let full = ChargeAbilities(canHold: true, canDischarge: true)
+        func held(_ level: Double, limit: Int?, activity: ChargeActivity = .holding, onAdapter: Bool = true,
+                  abilities: ChargeAbilities = full, conflicts: [String] = []) -> ChargeSnapshot {
+            ChargeSnapshot(activity: activity, level: level, onAdapter: onAdapter, limit: limit, abilities: abilities, conflicts: conflicts)
+        }
+
+        // Above the limit, plugged in, not discharging: held there, so say how to bring it down.
+        let hint = try XCTUnwrap(ChargeCommand.limitHint(held(80, limit: 50)))
+        XCTAssertEqual(hint, "Battery is at 80%, above the limit of 50%: it is held there, not run down. To bring it down to 50%, run: toolsmith charge discharge on")
+
+        // At or below the limit: nothing to bring down.
+        XCTAssertNil(ChargeCommand.limitHint(held(50, limit: 50)))
+        XCTAssertNil(ChargeCommand.limitHint(held(42, limit: 50)))
+        XCTAssertNil(ChargeCommand.limitHint(held(76, limit: 80, activity: .charging)))
+        // Already discharging.
+        XCTAssertNil(ChargeCommand.limitHint(held(80, limit: 50, activity: .discharging)))
+        // No limit (off or 100).
+        XCTAssertNil(ChargeCommand.limitHint(held(80, limit: nil, activity: .charging)))
+        XCTAssertNil(ChargeCommand.limitHint(held(80, limit: nil)))
+        // Unplugged, no way to discharge here, another charge app, or no state at all.
+        XCTAssertNil(ChargeCommand.limitHint(held(80, limit: 50, activity: .onBattery, onAdapter: false)))
+        XCTAssertNil(ChargeCommand.limitHint(held(80, limit: 50, abilities: ChargeAbilities(canHold: true, canDischarge: false))))
+        XCTAssertNil(ChargeCommand.limitHint(held(80, limit: 50, conflicts: ["AlDente"])))
+        XCTAssertNil(ChargeCommand.limitHint(nil))
+
+        // The report prints it last and puts it in the JSON only when there is one.
+        let report = ChargeReport(helper: "running", hint: hint)
+        XCTAssertEqual(report.text, "helper: running\nhint: \(hint)")
+        XCTAssertTrue(CLIResponse.json(report).output.contains("\"hint\" : "))
+        XCTAssertFalse(CLIResponse.json(ChargeReport(helper: "running")).output.contains("hint"))
+        XCTAssertEqual(try JSONDecoder().decode(ChargeReport.self, from: Data(#"{"helper":"running","conflicts":[]}"#.utf8)),
+                       ChargeReport(helper: "running"))
+    }
+
     func testPowerdsLimitIsReadFromPmset() {
         let held = """
         Battery level limits:

@@ -81,6 +81,16 @@ public enum ChargeCommand: Equatable, Sendable {
             throw ParseError.usage("unknown command: \(verb)")
         }
     }
+
+    /// What `limit` adds when the battery is already above the new limit: a lower limit pauses at the
+    /// level on the adapter rather than running the battery down, so say how to bring it down. nil
+    /// when the battery is not held above a limit or cannot be discharged here (another charge app,
+    /// no way to run from the battery, already discharging, unplugged).
+    public static func limitHint(_ snapshot: ChargeSnapshot?) -> String? {
+        guard let snapshot, snapshot.activity == .holding, snapshot.canDischarge,
+              let limit = snapshot.limit, let percent = snapshot.percent else { return nil }
+        return "Battery is at \(percent)%, above the limit of \(limit)%: it is held there, not run down. To bring it down to \(limit)%, run: toolsmith charge discharge on"
+    }
 }
 
 /// What `toolsmith charge status` reports.
@@ -100,10 +110,12 @@ public struct ChargeReport: Codable, Equatable, Sendable {
     public var systemLimit: Int?
     public var conflicts: [String]
     public var error: String?
+    /// A next step worth knowing after a change (see `ChargeCommand.limitHint`); left out of the JSON when nil.
+    public var hint: String?
 
     public init(activity: String? = nil, summary: String? = nil, level: Int? = nil, onAdapter: Bool? = nil, limit: Int? = nil,
                 sailing: Int? = nil, helper: String, helperDetail: String? = nil, method: String? = nil, systemLimit: Int? = nil,
-                conflicts: [String] = [], error: String? = nil) {
+                conflicts: [String] = [], error: String? = nil, hint: String? = nil) {
         self.activity = activity
         self.summary = summary
         self.level = level
@@ -116,6 +128,7 @@ public struct ChargeReport: Codable, Equatable, Sendable {
         self.systemLimit = systemLimit
         self.conflicts = conflicts
         self.error = error
+        self.hint = hint
     }
 
     /// Lines of "label: value", for people.
@@ -132,6 +145,7 @@ public struct ChargeReport: Codable, Equatable, Sendable {
         if let systemLimit { lines.append("macOS limit: \(systemLimit)%") }
         if !conflicts.isEmpty { lines.append("other charge apps: \(conflicts.joined(separator: ", ")) (nothing is changed while they run)") }
         if let error { lines.append("error: \(error)") }
+        if let hint { lines.append("hint: \(hint)") }
         return lines.joined(separator: "\n")
     }
 }

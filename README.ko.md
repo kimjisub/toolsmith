@@ -96,6 +96,8 @@ toolsmith charge helper uninstall
 
 나머지는 `toolsmith <명령> --help` 에 있습니다. 도우미 설치에는 시스템 설정 → 일반 → 로그인 항목에서 사람이 한 번 허용해야 합니다. macOS 는 프로그램이 이 허용을 대신하지 못하게 합니다. 종료 코드는 0 완료, 1 거절이나 실패, 2 이해하지 못함입니다. 출력은 스크립트가 읽기 쉽도록 영어입니다.
 
+코딩 에이전트가 이 도구를 다룰 때는 [skills/toolsmith-cli/SKILL.md](skills/toolsmith-cli/SKILL.md) 를 읽게 하세요. 명령, 도우미 허용 단계, 한도의 동작, `pmset` 으로 실제 상태를 확인하는 법이 있습니다.
+
 ## 개인정보
 
 - 앱이 기록하는 것(클립보드 기록, 스니펫, 사용 시간, 모니터 기록, 설정)은 모두 `~/Library/Application Support/kim.jisub.toolsmith` 에만 있고 본인만 읽을 수 있습니다.
