@@ -96,6 +96,8 @@ toolsmith charge helper uninstall
 
 `toolsmith <command> --help` lists the rest. Installing the helper still needs one approval from a person in System Settings → General → Login Items: macOS does not let a program give it. Exit codes: 0 done, 1 refused or failed, 2 not understood.
 
+Coding agents driving the tool: [skills/toolsmith-cli/SKILL.md](skills/toolsmith-cli/SKILL.md) covers the commands, the helper's approval step, the limit's semantics and how to check the real state with `pmset`.
+
 ## Privacy
 
 - Everything the app records (clipboard history, snippets, screen time, monitor history, settings) stays under `~/Library/Application Support/kim.jisub.toolsmith`, readable only by you.

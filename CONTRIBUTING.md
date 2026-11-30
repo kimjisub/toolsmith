@@ -9,6 +9,7 @@ Thanks for helping. A few things make reviews quick:
 - **No administrator rights by default**: the app reads only what macOS allows without root. Anything that needs root goes through the charge helper's small, fixed command set — never by relaunching the app as root.
 - **Minimum macOS is 26**: do not add fallbacks for older systems.
 - **Privacy**: nothing leaves the Mac unless the user asked for it (AI questions) or can turn it off (public IP lookup, update check). No analytics.
+- **Command line changes**: when `toolsmith`'s commands, output or behaviour change, update [skills/toolsmith-cli/SKILL.md](skills/toolsmith-cli/SKILL.md), the guide coding agents read.
 - **Small, focused pull requests**: one feature or fix per pull request, with a screenshot for anything visible (a development build can draw its own windows: `--snapshot-settings <folder>`, `--show-panel <screen> --snapshot-window <folder> <seconds>`).
 
 ## Adding a module

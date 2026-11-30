@@ -31,7 +31,7 @@ extension ChargeModule {
             await charge.refreshed()
             return report(json: json)
         case .limit(let percent):
-            return await control(json: json) { charge.setLimit(percent, then: $0) }
+            return await control(json: json, hint: ChargeCommand.limitHint) { charge.setLimit(percent, then: $0) }
         case .sailing(let points):
             return await control(json: json) { charge.setSailing(points, then: $0) }
         case .discharge(let on):
@@ -49,13 +49,14 @@ extension ChargeModule {
     }
 
     /// A change goes only to a running helper; the answer is the state after it.
-    private func control(json: Bool, _ send: (@escaping @MainActor () -> Void) -> Void) async -> CLIResponse {
+    private func control(json: Bool, hint: (ChargeSnapshot?) -> String? = { _ in nil },
+                         _ send: (@escaping @MainActor () -> Void) -> Void) async -> CLIResponse {
         await charge.refreshed()
         guard charge.state == .running else {
             return .failure("The helper is not running (\(Self.helperName(charge.state))). Run: toolsmith charge helper install --wait")
         }
         await withCheckedContinuation { continuation in send { continuation.resume() } }
-        return finished(report(json: json))
+        return finished(report(json: json, hint: hint(charge.snapshot)))
     }
 
     private func install(wait: Bool, json: Bool) async -> CLIResponse {
@@ -86,7 +87,7 @@ extension ChargeModule {
         return response
     }
 
-    private func report(json: Bool) -> CLIResponse {
+    private func report(json: Bool, hint: String? = nil) -> CLIResponse {
         let english = Locale(identifier: "en_US")
         let snapshot = charge.snapshot
         let status = charge.status
@@ -96,7 +97,7 @@ extension ChargeModule {
         let report = ChargeReport(activity: snapshot?.activity.rawValue, summary: snapshot.map { ChargeSummary.headline($0, locale: english) },
                                   level: snapshot?.percent, onAdapter: snapshot?.onAdapter, limit: snapshot?.limit, sailing: snapshot?.sailing,
                                   helper: Self.helperName(charge.state), helperDetail: detail, method: status?.method?.rawValue,
-                                  systemLimit: status?.systemLimit, conflicts: snapshot?.conflicts ?? [], error: charge.error)
+                                  systemLimit: status?.systemLimit, conflicts: snapshot?.conflicts ?? [], error: charge.error, hint: hint)
         return json ? .json(report) : CLIResponse(output: report.text)
     }
 
