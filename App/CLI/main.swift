@@ -58,6 +58,15 @@ guard let descriptor = connect() ?? launchAndConnect() else {
     exit(1)
 }
 
+// Any program of the same user could have opened the socket first and would then receive the
+// commands and answer for the app. Only this tool's own app, signed like this tool, is trusted. An
+// ad hoc signed development build has no signer to compare with and skips the check.
+if let requirement = CodeSigning.sameSigner(identifier: AppIdentity.bundleID),
+   !CodeSigning.peer(of: descriptor, satisfies: requirement) {
+    FileHandle.standardError.write(Data("Something other than \(AppIdentity.name) is answering at \(CLIEndpoint.socketURL.path). Nothing was sent.\n".utf8))
+    exit(1)
+}
+
 guard let encoded = try? JSONEncoder().encode(request) else { exit(1) }
 encoded.withUnsafeBytes { buffer in
     var offset = 0

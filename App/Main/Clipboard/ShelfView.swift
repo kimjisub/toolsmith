@@ -195,7 +195,7 @@ struct ClipCard: View {
                 Text(item.text ?? "").font(.role(.detail)).foregroundStyle(Ink.tertiary).lineLimit(4)
             }
         case .image:
-            if let url = store.blobURL(for: item), let image = ThumbnailCache.image(at: url) {
+            if let image = ThumbnailCache.image(for: item, in: store) {
                 PreviewImage(image: image)
             } else {
                 Text("The image can no longer be found").font(.role(.secondary)).foregroundStyle(Ink.tertiary)
@@ -260,11 +260,12 @@ struct ClipCard: View {
 
 /// Small versions of stored images, so scrolling the shelf never decodes a full screenshot.
 @MainActor enum ThumbnailCache {
-    private static let cache = NSCache<NSURL, NSImage>()
+    private static let cache = NSCache<NSString, NSImage>()
 
-    static func image(at url: URL) -> NSImage? {
-        if let cached = cache.object(forKey: url as NSURL) { return cached }
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+    static func image(for item: ClipItem, in store: ClipStore) -> NSImage? {
+        let key = item.hash as NSString
+        if let cached = cache.object(forKey: key) { return cached }
+        guard let data = store.blob(for: item), let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
@@ -272,7 +273,7 @@ struct ClipCard: View {
         ]
         guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
         let image = NSImage(cgImage: thumbnail, size: NSSize(width: thumbnail.width / 2, height: thumbnail.height / 2))
-        cache.setObject(image, forKey: url as NSURL)
+        cache.setObject(image, forKey: key)
         return image
     }
 }

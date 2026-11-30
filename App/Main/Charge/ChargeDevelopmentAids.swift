@@ -8,7 +8,7 @@ extension ChargeModule {
         if arguments.contains("--print-charge-status"), let charge {
             // Development aid: what battery charge control reports on this Mac and build, and quit.
             charge.refresh()
-            print("charge state: \(charge.state) signedByTeam: \(ChargeController.isSignedByTeam)")
+            print("charge state: \(charge.state) signedByTeam: \(CodeSigning.isSignedByAppTeam)")
             charge.install()
             print("after install: \(charge.state)")
             exit(0)

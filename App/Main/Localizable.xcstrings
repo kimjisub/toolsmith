@@ -2303,6 +2303,22 @@
         }
       }
     },
+    "Couldn’t install %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t install %1$@: %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 버전으로 바꾸지 못했습니다: %2$@"
+          }
+        }
+      }
+    },
     "Couldn’t install the helper: %@" : {
       "localizations" : {
         "ko" : {

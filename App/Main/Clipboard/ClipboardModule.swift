@@ -12,7 +12,7 @@ import ToolsmithKit
                                              styles: [.icon], defaultVisible: false)])
     var descriptor: ModuleDescriptor { Self.descriptor }
     private unowned let host: ModuleHost
-    /// nil when the history file could not be opened; the rest of the app works without it.
+    /// nil when the history file or its key could not be opened; the rest of the app works without it.
     let store: ClipStore?
     private let monitor = ClipboardMonitor()
     private let source: ClipboardCommandSource?
@@ -22,7 +22,9 @@ import ToolsmithKit
 
     init(host: ModuleHost) {
         self.host = host
-        store = try? ClipStore(directory: SettingsStore.supportDirectory.appendingPathComponent("clipboard", isDirectory: true))
+        store = ClipboardKey.load().flatMap {
+            try? ClipStore(directory: SettingsStore.supportDirectory.appendingPathComponent("clipboard", isDirectory: true), cipher: ClipCipher(key: $0))
+        }
         source = store.map(ClipboardCommandSource.init(store:))
         shelfModel = store.map(ShelfModel.init(store:))
         if let store, let shelfModel { shelf = ShelfPanel(model: shelfModel, store: store) }

@@ -73,7 +73,7 @@ import ToolsmithKit
     func refresh(then done: (@MainActor () -> Void)? = nil) {
         guard !isDemo else { done?(); return }
         guard BatteryReader.battery() != nil else { state = .noBattery; snapshot = nil; done?(); return }
-        guard Self.isSignedByTeam else { state = .unsupportedBuild; done?(); return }
+        guard CodeSigning.isSignedByAppTeam else { state = .unsupportedBuild; done?(); return }
         switch service.status {
         case .notRegistered, .notFound: state = .notInstalled; snapshot = nil
         case .requiresApproval: state = .needsApproval; snapshot = nil
@@ -92,7 +92,7 @@ import ToolsmithKit
     var helperEnabled: Bool { service.status == .enabled }
 
     func install() {
-        guard Self.isSignedByTeam else { state = .unsupportedBuild; return }
+        guard CodeSigning.isSignedByAppTeam else { state = .unsupportedBuild; return }
         do {
             try service.register()
         } catch {
@@ -126,7 +126,7 @@ import ToolsmithKit
     /// Replaces a running helper older than this app. Unregistering stops it (it gives charging back
     /// as it exits); registering again starts the copy inside this app.
     func updateHelper(then done: (@MainActor () -> Void)? = nil) {
-        guard Self.isSignedByTeam else { state = .unsupportedBuild; done?(); return }
+        guard CodeSigning.isSignedByAppTeam else { state = .unsupportedBuild; done?(); return }
         busy = true
         connection?.invalidate()
         connection = nil
@@ -232,8 +232,4 @@ import ToolsmithKit
         self.connection = connection
         return connection
     }
-
-    /// Whether this copy of the app carries the team's Developer ID signature. The helper only
-    /// accepts such an app, and only such an app can register it.
-    static var isSignedByTeam: Bool { CodeSignature.isSignedByTeam }
 }

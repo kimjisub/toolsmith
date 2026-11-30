@@ -1,3 +1,4 @@
+import Security
 import XCTest
 @testable import ToolsmithKit
 
@@ -164,8 +165,13 @@ final class ChargeControlTests: XCTestCase {
         // A version 1 helper's report has no activity.
         let old = Data(#"{"version":1,"settings":{"limit":80,"paused":false,"discharging":false},"output":{"inhibit":true,"adapterOff":false},"canPause":true,"canDischarge":true}"#.utf8)
         XCTAssertEqual(try JSONDecoder().decode(ChargeStatus.self, from: old).version, 1)
-        XCTAssertEqual(ChargeHelperIdentity.requirement(identifier: "com.example.app"),
-                       "anchor apple generic and identifier \"com.example.app\" and certificate leaf[subject.OU] = \"\(AppIdentity.teamID)\"")
+        // The team's Developer ID only: an Apple Development certificate of the same team does not pass.
+        let requirement = ChargeHelperIdentity.requirement(identifier: "com.example.app")
+        XCTAssertTrue(requirement.hasPrefix("identifier \"com.example.app\" and anchor apple generic"))
+        XCTAssertTrue(requirement.contains("certificate leaf[subject.OU] = \"\(AppIdentity.teamID)\""))
+        XCTAssertTrue(requirement.contains("certificate leaf[field.1.2.840.113635.100.6.1.13] exists"))
+        var compiled: SecRequirement?
+        XCTAssertEqual(SecRequirementCreateWithString(requirement as CFString, [], &compiled), errSecSuccess)
     }
 }
 
