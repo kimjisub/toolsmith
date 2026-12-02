@@ -14,6 +14,14 @@ final class PowerAndHistoryTests: XCTestCase {
         XCTAssertEqual(power.other, 0)
     }
 
+    func testBatteryCurrentKeepsItsSign() {
+        // A discharge of 2 A, as the registry hands it over in 64 and in 32 bits.
+        XCTAssertEqual(BatteryCurrent.signed(NSNumber(value: UInt64.max - 1_999).int64Value), -2_000)
+        XCTAssertEqual(BatteryCurrent.signed(Int64(UInt32.max) - 1_999), -2_000)
+        XCTAssertEqual(BatteryCurrent.signed(1_500), 1_500)
+        XCTAssertEqual(BatteryCurrent.signed(0), 0)
+    }
+
     func testBatteryHealthAndTexts() {
         var battery = BatteryInfo()
         battery.designCapacity = 6_249

@@ -72,11 +72,10 @@ enum BatteryReader {
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
         guard service != 0 else { return nil }
         defer { IOObjectRelease(service) }
-        func int(_ key: String) -> Int? { IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? Int }
-        guard let millivolts = int("Voltage"), let milliamps = int("InstantAmperage") ?? int("Amperage") else { return nil }
-        // The amperage is a signed 64-bit value that some systems hand over as unsigned.
-        let signed = milliamps > Int(Int32.max) ? milliamps - (1 << 32) : milliamps
-        return Double(millivolts) * Double(signed) / 1_000_000
+        func number(_ key: String) -> NSNumber? { IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? NSNumber }
+        guard let millivolts = number("Voltage")?.int64Value,
+              let milliamps = (number("InstantAmperage") ?? number("Amperage")).map({ BatteryCurrent.signed($0.int64Value) }) else { return nil }
+        return Double(millivolts) * Double(milliamps) / 1_000_000
     }
 
     /// Keyboards, trackpads and mice that report a battery level.

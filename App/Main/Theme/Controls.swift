@@ -10,6 +10,8 @@ struct TrackSlider: View {
     /// Filled from the middle (balance) rather than from the left.
     var fillsFromCentre = false
     let onChange: (Double) -> Void
+    /// Runs when the drag ends (or a keyboard step is taken), for values that are costly to apply on every move.
+    var onCommit: () -> Void = {}
 
     var body: some View {
         GeometryReader { proxy in
@@ -30,6 +32,9 @@ struct TrackSlider: View {
                 guard enabled else { return }
                 let position = Double(min(max((drag.location.x - knob / 2) / span, 0), 1))
                 onChange(range.lowerBound + position * (range.upperBound - range.lowerBound))
+            }.onEnded { _ in
+                guard enabled else { return }
+                onCommit()
             })
         }
         .frame(height: 22)
@@ -39,6 +44,7 @@ struct TrackSlider: View {
         .accessibilityAdjustableAction { direction in
             let step = (range.upperBound - range.lowerBound) / 20
             onChange(min(max(value + (direction == .increment ? step : -step), range.lowerBound), range.upperBound))
+            onCommit()
         }
     }
 }

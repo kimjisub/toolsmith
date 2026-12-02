@@ -243,8 +243,10 @@ struct PowerFlowLayout {
 
         let usable = size.height - inset * 2 - Self.bandGap * CGFloat(max(parts.count, sources.count, 1))
         let scale = usable / CGFloat(max(supplied, used + charge, 0.001))
-        func stack(_ watts: [Double], x: CGFloat, around centre: CGFloat) -> [CGRect] {
-            let heights = watts.map { max(1.5, CGFloat($0) * scale) }
+        /// Bands for `watts`, side by side around `centre`; `room` keeps them within a tile's height.
+        func stack(_ watts: [Double], x: CGFloat, around centre: CGFloat, room: CGFloat = .infinity) -> [CGRect] {
+            let fit = min(scale, (room - Self.bandGap * CGFloat(max(watts.count - 1, 0))) / CGFloat(max(watts.reduce(0, +), 0.001)))
+            let heights = watts.map { max(1.5, CGFloat($0) * fit) }
             let span = heights.reduce(0, +) + Self.bandGap * CGFloat(max(heights.count - 1, 0))
             var y = centre - span / 2
             return heights.map { height in
@@ -278,7 +280,7 @@ struct PowerFlowLayout {
         var made: [Link] = []
         for (index, tile) in sourceTiles.enumerated() {
             let flows = index == 0 && charge > 0 ? [charge, toMac[index]] : [toMac[index]]
-            let outlets = stack(flows, x: tile.maxX, around: tile.midY)
+            let outlets = stack(flows, x: tile.maxX, around: tile.midY, room: tile.height - 8)
             if let battery, flows.count == 2 {
                 let into = CGRect(x: battery.minX, y: battery.midY - outlets[0].height / 2, width: 0, height: outlets[0].height)
                 made.append(Link(source: index, toBattery: true, from: outlets[0], to: into))

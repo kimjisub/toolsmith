@@ -31,7 +31,7 @@ extension MonitorModule {
         }
 
 
-        // Development aid: draw the power flow for made-up readings (charging, adapter only, on battery) into a picture, and quit.
+        // Development aid: draw the power flow for made-up readings (charging, adapter only, adapter and battery together, on battery) into a picture, and quit.
         if let index = CommandLine.arguments.firstIndex(of: "--render-powerflow-demo"), index + 1 < CommandLine.arguments.count {
             func power(system: Double, adapter: Double?, battery: Double, cpu: Double, gpu: Double) -> PowerBreakdown {
                 var power = PowerBreakdown()
@@ -40,6 +40,7 @@ extension MonitorModule {
             }
             let cases = [power(system: 37.1, adapter: 63, battery: 25.9, cpu: 21.5, gpu: 2.6),
                          power(system: 28, adapter: 28, battery: 0, cpu: 9, gpu: 6),
+                         power(system: 61, adapter: 58, battery: -3, cpu: 24, gpu: 2.4),
                          power(system: 19, adapter: nil, battery: -19, cpu: 11, gpu: 1.2)]
             let content = VStack(spacing: Space.xl) { ForEach(cases.indices, id: \.self) { PowerFlow(power: cases[$0]) } }
             let renderer = ImageRenderer(content: content.padding(Space.l).frame(width: 340).background(Surface.menuBarBottom).environment(\.colorScheme, .dark))

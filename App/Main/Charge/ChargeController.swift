@@ -157,7 +157,6 @@ import ToolsmithKit
 
     // MARK: What the controls show
 
-    var choices: [Int] { ChargeLimit.choices }
     var canControl: Bool { isDemo || state == .running }
     var error: String? { status?.error }
 
