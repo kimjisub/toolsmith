@@ -1,6 +1,6 @@
 ---
 name: toolsmith-cli
-description: "Use when driving toolsmith from a terminal or agent: charge limit, helper, status. Verify with pmset."
+description: "Use when driving toolsmith from a terminal or agent: charge limit, helper, displays (size, refresh, rotation, brightness over DDC, virtual and scaled displays), status. Verify with pmset and system_profiler."
 ---
 
 # toolsmith CLI
@@ -24,6 +24,7 @@ Output is English and stable; add `--json` anywhere for structured output. Exit 
 |---|---|
 | `status` | The app's version and which features run |
 | `charge …` | Battery charging, see below |
+| `display …` | Displays, see [Displays](#displays) |
 
 `toolsmith charge --help`:
 
@@ -74,6 +75,43 @@ pmset -g batt                    # level, "AC attached", charging / not charging
 - With `nativeLimit`, `systemLimit` and `chargeSocLimitSoc` should equal the plan's target: the limit while charging or discharging, the current level while holding above it. No entry in `pmset -g battlimit` means no limit (100).
 - A battery drawing from the adapter but "not charging" at the limit is holding; a falling level with "AC attached" is a discharge.
 
+## Displays
+
+The Displays feature is off until switched on (Settings → Features). While it is off, `toolsmith display …` exits 1 and says so.
+
+`toolsmith display --help`:
+
+| Command | Does |
+|---|---|
+| `display list` | Every display: id, name, kind (`builtIn`, `external`, `virtual`), main, size, pixels, refresh rate, rotation, origin, mirroring, scaling, brightness, contrast, volume (also plain `display`) |
+| `display modes <display> [--all]` | The sizes a display offers; `*` marks the current one. `--all` adds the low-resolution copies of HiDPI sizes |
+| `display mode <display> <W>x<H>[@<Hz>] [--hidpi\|--lowres]` | Set the size; HiDPI when the size has it unless `--lowres`; the current refresh rate when it has it, else the highest |
+| `display refresh <display> <Hz>` | Another refresh rate at the current size |
+| `display rotate <display> <0\|90\|180\|270>` | Turn the picture (only displays that can turn; virtual ones cannot) |
+| `display main <display>` | Make it the main display (menu bar and Dock); the arrangement shifts so it sits at 0,0 |
+| `display mirror <display> <other>\|off` | Show the other display's picture on it, or stop |
+| `display disable <display>` / `enable <display>` | Switch a display off while it stays plugged in, or on again. For the login session only; the last display stays on |
+| `display brightness\|contrast\|volume <display> <0-100>` | Built-in display, a monitor over DDC, or (brightness only) by darkening the picture |
+| `display virtual list` / `virtual add <W>x<H> [--hidpi] [--hz 30\|60\|120] [--name <n>]` / `virtual remove <id\|name>` | Virtual displays; kept in the app's settings and plugged in again whenever the feature runs |
+| `display scale <display> <W>x<H>\|off` | Draw a monitor at any size, sharp: a HiDPI virtual display of that size is made and the monitor mirrors it |
+
+`<display>` is an id from `display list`, `main`, `builtin`, or part of a name. Ids change when a display is plugged in again; names repeat for identical monitors (`DELL U2725QE`, `DELL U2725QE(1)`), so use ids in scripts and read them from `display list --json` first.
+
+Things that bite:
+
+- **Changes are immediate.** The screen puts a new refresh rate back after 15 seconds unless kept; the command line does not, so a wrong `refresh` can leave a monitor dark until you set it back.
+- **DDC levels arrive a few seconds after the feature starts** (and after a monitor is plugged in). Until then an external monitor has no brightness in `display list`; a monitor that never answers gets brightness by darkening its picture (`brightnessMethod: software`), which macOS undoes when the app quits.
+- **A monitor may report a level and ignore it.** Monitors without speakers often report a volume; after the first write the value is read back, and when it did not change the command exits 1 and the level is no longer listed.
+- **Everything the feature did is undone when it is switched off or the app quits**: virtual and scaling displays are unplugged, displays it switched off come back, darkening is undone. Sizes, refresh rates, rotation, the main display and mirroring are settings of the Mac and stay.
+- **Scaling** takes the monitor's place in the arrangement (and the main display's role, if it had it). While scaled, `mode` and `mirror` on that monitor are refused; `scale <display> off` first.
+
+Verify independently:
+
+```sh
+toolsmith display list --json
+system_profiler SPDisplaysDataType   # "UI Looks like", "Mirror", "Online"; virtual displays appear by name
+```
+
 ## Give everything back
 
 ```sh
@@ -81,3 +119,5 @@ toolsmith charge helper uninstall
 ```
 
 Restores normal charging and macOS's own limit values, then unregisters the helper. Check with `charge helper status` (`notInstalled`) and `pmset -g battlimit`.
+
+Displays: switch the feature off in Settings → Features (or quit the app). Virtual and scaling displays go away and switched-off displays come back; check with `system_profiler SPDisplaysDataType`.

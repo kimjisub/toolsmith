@@ -39,8 +39,17 @@ final class DisplayTests: XCTestCase {
         XCTAssertEqual(DisplayModeCatalog.refreshRates(in: dellModes, like: dellModes[3]), [120, 60])
         XCTAssertEqual(DisplayModeCatalog.mode(in: dellModes, like: dellModes[3], hertz: 120)?.id, 3)
         XCTAssertFalse(DisplayModeCatalog.needsConfirmation(from: dellModes[0], to: dellModes[2]))
+        XCTAssertFalse(DisplayModeCatalog.needsConfirmation(from: dellModes[0], to: dellModes[7]), "another size at the same rate")
         XCTAssertTrue(DisplayModeCatalog.needsConfirmation(from: dellModes[0], to: dellModes[1]), "another refresh rate")
-        XCTAssertTrue(DisplayModeCatalog.needsConfirmation(from: dellModes[0], to: dellModes[7]), "a hidden mode")
+        XCTAssertFalse(DisplayModeCatalog.needsConfirmation(from: nil, to: dellModes[1]))
+    }
+
+    func testTheShortListHasHiDPISizesAndThePanelsOwn() {
+        let listed = DisplayModeCatalog.listing(dellModes).filter(\.isListed).map(\.id)
+        // 3840 x 2160 (the panel) and every HiDPI mode; not 1920 x 1080 or 1280 x 720 at low resolution.
+        XCTAssertEqual(Set(listed), [1, 2, 3, 4, 6, 7, 8])
+        let old = [mode(1, 1280, 1024), mode(2, 1024, 768, listed: false)]
+        XCTAssertTrue(DisplayModeCatalog.listing(old).allSatisfy(\.isListed), "no HiDPI: everything")
     }
 
     func testSizeParsing() {

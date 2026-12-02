@@ -48,6 +48,7 @@
 - **시스템 모니터.** 메뉴 막대에 CPU, 메모리, 디스크, 네트워크, 배터리, 온도와 전력. 패널에서는 코어별 부하, 많이 쓰는 앱, 전원 흐름, 센서, Wi-Fi·VPN, 28일까지의 기록.
 - **사용 시간.** 앱마다 얼마나 썼는지 시간대별, 주간으로. 이 맥에만 기록하고 90일 뒤 지웁니다.
 - **배터리 충전 제한.** 한도까지 충전한 뒤에는 어댑터로 항해합니다(충전도 방전도 하지 않음). 배터리가 한도보다 몇 포인트 내려가야 다시 충전하고, 한도를 잔량보다 낮추면 줄이지 않고 그 자리에서 멈춥니다. 방전과 100% 충전은 고를 때만 합니다. 작은 관리자 도우미가 펌웨어의 스위치나 macOS 의 충전 제한으로 일을 합니다.
+- **모니터.** 모니터마다 해상도(HiDPI 와 시스템 설정에 안 보이는 해상도 포함), 주사율, 회전, 주 모니터, 미러링, 연결된 채로 끄기. 외장 모니터의 밝기와 대비를 DDC 로 바꾸고 키보드의 밝기 키로도 바꿉니다. DDC 에 응답하지 않는 모니터는 화면을 어둡게 해서 밝기를 낮춥니다. 화면 공유, 정해진 크기로 녹화하기, 모니터 없는 맥에 쓸 가상 모니터를 붙이고, 어느 모니터든 HiDPI 가상 모니터를 거쳐 원하는 크기로 선명하게 그립니다. 켜기 전까지는 꺼져 있습니다.
 
 ### 하나의 메뉴 막대 패널
 
@@ -92,11 +93,16 @@ toolsmith charge discharge on|off
 toolsmith charge topup on|off
 toolsmith charge helper install --wait
 toolsmith charge helper uninstall
+toolsmith display list [--json]      # 모니터마다 해상도, 주사율, 회전, 밝기
+toolsmith display mode 3 2560x1440@60
+toolsmith display brightness main 70
+toolsmith display virtual add 1920x1080 --hidpi
+toolsmith display scale 3 3200x1800  # 원하는 크기로 그리기, off 로 풀기
 ```
 
 나머지는 `toolsmith <명령> --help` 에 있습니다. 도우미 설치에는 시스템 설정 → 일반 → 로그인 항목에서 사람이 한 번 허용해야 합니다. macOS 는 프로그램이 이 허용을 대신하지 못하게 합니다. 종료 코드는 0 완료, 1 거절이나 실패, 2 이해하지 못함입니다. 출력은 스크립트가 읽기 쉽도록 영어입니다.
 
-코딩 에이전트가 이 도구를 다룰 때는 [skills/toolsmith-cli/SKILL.md](skills/toolsmith-cli/SKILL.md) 를 읽게 하세요. 명령, 도우미 허용 단계, 한도의 동작, `pmset` 으로 실제 상태를 확인하는 법이 있습니다.
+코딩 에이전트가 이 도구를 다룰 때는 [skills/toolsmith-cli/SKILL.md](skills/toolsmith-cli/SKILL.md) 를 읽게 하세요. 명령, 도우미 허용 단계, 한도의 동작, `pmset` 으로 실제 상태를 확인하는 법, 모니터 명령이 있습니다.
 
 ## 개인정보
 

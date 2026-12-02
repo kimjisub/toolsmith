@@ -17,6 +17,16 @@
         }
       }
     },
+    "%@ (Scaled)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (배율)"
+          }
+        }
+      }
+    },
     "%@ It won’t be downloaded again automatically." : {
       "localizations" : {
         "ko" : {
@@ -575,6 +585,16 @@
         }
       }
     },
+    "Accessibility is not allowed" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "손쉬운 사용 권한이 없습니다"
+          }
+        }
+      }
+    },
     "Adapter" : {
       "localizations" : {
         "ko" : {
@@ -641,6 +661,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "스니펫 추가"
+          }
+        }
+      }
+    },
+    "Add Virtual Display" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가상 모니터 추가"
           }
         }
       }
@@ -761,6 +791,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시스템 설정의 「다른 앱에서 붙여넣기」에서 허용"
+          }
+        }
+      }
+    },
+    "Allow it, then turn the switch off and on." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "권한을 허락한 뒤 스위치를 껐다 켭니다."
           }
         }
       }
@@ -1135,6 +1175,46 @@
         }
       }
     },
+    "Brightness" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밝기"
+          }
+        }
+      }
+    },
+    "Brightness Keys" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밝기 키"
+          }
+        }
+      }
+    },
+    "Brightness keys change external monitors" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밝기 키로 외장 모니터 조절"
+          }
+        }
+      }
+    },
+    "Built-in Display" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내장 화면"
+          }
+        }
+      }
+    },
     "By App" : {
       "localizations" : {
         "ko" : {
@@ -1317,6 +1397,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "바꾸기"
+          }
+        }
+      }
+    },
+    "Change each display's size, refresh rate and brightness, and add virtual displays" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모니터마다 해상도, 주사율, 밝기를 바꾸고 가상 모니터를 붙입니다"
           }
         }
       }
@@ -1843,6 +1933,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "권한 없이 계속"
+          }
+        }
+      }
+    },
+    "Contrast" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대비"
           }
         }
       }
@@ -2443,6 +2543,36 @@
         }
       }
     },
+    "Dismiss" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
+    "Display %u" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모니터 %u"
+          }
+        }
+      }
+    },
+    "Displays" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모니터"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "ko" : {
@@ -2549,6 +2679,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "스크롤할 영역을 끌어서 고르기 · 찍는 동안 esc로 끝내기"
+          }
+        }
+      }
+    },
+    "Draw at Any Size (HiDPI)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원하는 크기로 그리기 (HiDPI)"
+          }
+        }
+      }
+    },
+    "Draws the display at the chosen size, sharp, through a virtual display; macOS scales the picture to the panel." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 크기의 가상 모니터에 선명하게 그린 뒤 macOS가 패널 크기에 맞춰 줄입니다."
+          }
+        }
+      }
+    },
+    "Each is drawn at its size on a HiDPI virtual display that the monitor shows. Scaling stops when the feature is turned off and starts again when it is turned on." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모니터마다 고른 크기의 HiDPI 가상 모니터에 그려 보여 줍니다. 이 기능을 끄면 배율이 풀리고, 다시 켜면 돌아옵니다."
           }
         }
       }
@@ -2993,6 +3153,16 @@
         }
       }
     },
+    "HiDPI" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HiDPI"
+          }
+        }
+      }
+    },
     "High" : {
       "localizations" : {
         "ko" : {
@@ -3287,6 +3457,16 @@
         }
       }
     },
+    "Keep" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유지"
+          }
+        }
+      }
+    },
     "Keep History" : {
       "localizations" : {
         "ko" : {
@@ -3313,6 +3493,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "쓰는 기능만 켜 둡니다"
+          }
+        }
+      }
+    },
+    "Keep this size on %@? It goes back in %lld s." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keep this size on %1$@? It goes back in %2$lld s."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 해상도를 유지할까요? %2$lld초 뒤 원래대로 돌아갑니다."
           }
         }
       }
@@ -3638,6 +3834,26 @@
         }
       }
     },
+    "Main" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 모니터"
+          }
+        }
+      }
+    },
+    "Make Main Display" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 모니터로 지정"
+          }
+        }
+      }
+    },
     "Manage" : {
       "localizations" : {
         "ko" : {
@@ -3778,12 +3994,62 @@
         }
       }
     },
+    "Mirror" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미러링"
+          }
+        }
+      }
+    },
+    "Mirrors %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 미러링"
+          }
+        }
+      }
+    },
     "Model" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "모델"
+          }
+        }
+      }
+    },
+    "Monitor not connected" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결되지 않은 모니터"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        }
+      }
+    },
+    "More Sizes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 해상도"
           }
         }
       }
@@ -4064,6 +4330,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "더할 수 있는 앱이 없습니다"
+          }
+        }
+      }
+    },
+    "No Displays" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모니터 없음"
           }
         }
       }
@@ -5149,6 +5425,16 @@
         }
       }
     },
+    "Remove Virtual Display" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가상 모니터 빼기"
+          }
+        }
+      }
+    },
     "Remove from Favorites" : {
       "localizations" : {
         "ko" : {
@@ -5245,6 +5531,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오른쪽 %lld%%"
+          }
+        }
+      }
+    },
+    "Rotation" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회전"
           }
         }
       }
@@ -5395,6 +5691,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "자주 쓰는 멘트를 저장해 두고 쓰던 앱에 바로 붙입니다"
+          }
+        }
+      }
+    },
+    "Scale" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배율"
+          }
+        }
+      }
+    },
+    "Scaled Displays" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배율을 바꾼 모니터"
+          }
+        }
+      }
+    },
+    "Scaled to %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 배율"
           }
         }
       }
@@ -5689,6 +6015,16 @@
         }
       }
     },
+    "Size" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해상도"
+          }
+        }
+      }
+    },
     "Skip" : {
       "localizations" : {
         "ko" : {
@@ -5749,6 +6085,16 @@
         }
       }
     },
+    "Standard" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표준"
+          }
+        }
+      }
+    },
     "Stop" : {
       "localizations" : {
         "ko" : {
@@ -5775,6 +6121,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "녹화 끝내기"
+          }
+        }
+      }
+    },
+    "Stop Scaling" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배율 풀기"
+          }
+        }
+      }
+    },
+    "Stop scaling this display before choosing a size." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해상도를 고르려면 먼저 이 모니터의 배율을 풉니다."
+          }
+        }
+      }
+    },
+    "Stop scaling this display before mirroring it." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미러링하려면 먼저 이 모니터의 배율을 풉니다."
           }
         }
       }
@@ -6049,6 +6425,16 @@
         }
       }
     },
+    "The display does not offer that size." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모니터는 그 해상도를 지원하지 않습니다."
+          }
+        }
+      }
+    },
     "The graphs’ past history will be removed. This can’t be undone." : {
       "localizations" : {
         "ko" : {
@@ -6141,6 +6527,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 맥에서 키를 지웠습니다."
+          }
+        }
+      }
+    },
+    "The last display stays on." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 모니터는 끌 수 없습니다."
           }
         }
       }
@@ -6405,6 +6801,16 @@
         }
       }
     },
+    "This display cannot be turned." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모니터는 회전할 수 없습니다."
+          }
+        }
+      }
+    },
     "This is also a macOS system shortcut." : {
       "localizations" : {
         "ko" : {
@@ -6415,12 +6821,32 @@
         }
       }
     },
+    "This monitor does not answer over DDC, so the picture is darkened instead." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모니터는 DDC에 응답하지 않아 화면을 어둡게 해서 밝기를 낮춥니다."
+          }
+        }
+      }
+    },
     "This output device’s audio format isn’t supported" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 출력 장치의 소리 형식은 다룰 수 없습니다"
+          }
+        }
+      }
+    },
+    "This version of macOS does not let apps switch a display off." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 macOS 버전에서는 앱이 모니터를 끌 수 없습니다."
           }
         }
       }
@@ -6973,6 +7399,26 @@
         }
       }
     },
+    "Virtual Display" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가상 모니터"
+          }
+        }
+      }
+    },
+    "Virtual Displays" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가상 모니터"
+          }
+        }
+      }
+    },
     "Volume" : {
       "localizations" : {
         "ko" : {
@@ -7109,6 +7555,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앞에 있던 앱과 시간. 90일 뒤 지웁니다"
+          }
+        }
+      }
+    },
+    "While the pointer is on an external monitor, the keyboard’s brightness keys change that monitor (over DDC, or by darkening the picture). On the built-in display they work as always. Needs Accessibility." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포인터가 외장 모니터 위에 있으면 키보드의 밝기 키가 그 모니터의 밝기를 바꿉니다(DDC로, 안 되면 화면을 어둡게 해서). 내장 화면에서는 그대로 동작합니다. 손쉬운 사용 권한이 필요합니다."
           }
         }
       }
@@ -7324,6 +7780,26 @@
         }
       }
     },
+    "macOS did not add the virtual display." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS가 가상 모니터를 붙이지 않았습니다."
+          }
+        }
+      }
+    },
+    "macOS did not make the change (error %d)." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS가 바꾸지 않았습니다(오류 %d)."
+          }
+        }
+      }
+    },
     "macOS is blocking clipboard access, so new copies are not recorded. See Clipboard in Settings." : {
       "localizations" : {
         "ko" : {
@@ -7360,6 +7836,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS는 위치 권한이 있는 앱에만 Wi-Fi 이름을 알려 줍니다"
+          }
+        }
+      }
+    },
+    "macOS treats a virtual display as a plugged-in monitor while this feature runs: for screen sharing, recording at a set size, or a Mac without a monitor. Its size, rotation and place are set like a monitor’s." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기능이 켜져 있는 동안 macOS는 가상 모니터를 연결된 모니터로 다룹니다. 화면 공유, 정해진 크기로 녹화하기, 모니터 없는 맥에 씁니다. 해상도, 회전, 위치는 실제 모니터처럼 바꿉니다."
           }
         }
       }

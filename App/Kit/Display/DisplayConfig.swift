@@ -74,11 +74,15 @@ public struct DisplayConfiguration: Codable, Equatable, Sendable {
     public var virtualDisplays: [VirtualDisplaySpec]
     public var scaled: [ScaledDisplaySpec]
     public var brightnessKeys: Bool
+    /// Monitor levels that are reported over DDC but ignore writes ("<monitor key>#<feature code>").
+    public var ignoredLevels: Set<String>
 
-    public init(virtualDisplays: [VirtualDisplaySpec] = [], scaled: [ScaledDisplaySpec] = [], brightnessKeys: Bool = false) {
+    public init(virtualDisplays: [VirtualDisplaySpec] = [], scaled: [ScaledDisplaySpec] = [], brightnessKeys: Bool = false,
+                ignoredLevels: Set<String> = []) {
         self.virtualDisplays = virtualDisplays
         self.scaled = scaled
         self.brightnessKeys = brightnessKeys
+        self.ignoredLevels = ignoredLevels
     }
 
     public init(from decoder: Decoder) throws {
@@ -86,7 +90,10 @@ public struct DisplayConfiguration: Codable, Equatable, Sendable {
         virtualDisplays = try container.decodeIfPresent([VirtualDisplaySpec].self, forKey: .virtualDisplays) ?? []
         scaled = try container.decodeIfPresent([ScaledDisplaySpec].self, forKey: .scaled) ?? []
         brightnessKeys = try container.decodeIfPresent(Bool.self, forKey: .brightnessKeys) ?? false
+        ignoredLevels = try container.decodeIfPresent(Set<String>.self, forKey: .ignoredLevels) ?? []
     }
+
+    public static func levelToken(key: String, feature: DDC.Feature) -> String { "\(key)#\(feature.rawValue)" }
 
     /// A serial number no display of the module uses yet.
     public func freeSerial() -> UInt32 {

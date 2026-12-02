@@ -70,11 +70,23 @@ public enum DisplayModeCatalog {
         Array(Set(modes.filter { $0.size == current.size && $0.isHiDPI == current.isHiDPI }.map(\.hertz))).sorted(by: >)
     }
 
-    /// Whether moving from one mode to another can leave the screen dark: a refresh rate the
-    /// monitor did not run at, or a mode outside the system's list. Those changes are put back
+    /// Marks the modes the short list shows: every HiDPI size and the panel's own size. The other
+    /// low-resolution sizes go to "more sizes". A display without HiDPI modes shows them all.
+    public static func listing(_ modes: [DisplayMode]) -> [DisplayMode] {
+        guard modes.contains(where: \.isHiDPI) else { return modes.map { var mode = $0; mode.isListed = true; return mode } }
+        let native = modes.filter { !$0.isHiDPI }.map(\.size).max()
+        return modes.map { mode in
+            var mode = mode
+            mode.isListed = mode.isHiDPI || mode.size == native
+            return mode
+        }
+    }
+
+    /// Whether moving from one mode to another can leave the screen dark: the timing changes with
+    /// the refresh rate, and a monitor may not show a rate it reports. Those changes are put back
     /// unless kept.
     public static func needsConfirmation(from old: DisplayMode?, to new: DisplayMode) -> Bool {
-        guard let old else { return !new.isListed }
-        return !new.isListed || old.hertz != new.hertz
+        guard let old else { return false }
+        return old.hertz != new.hertz
     }
 }
