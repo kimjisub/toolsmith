@@ -11,8 +11,9 @@ public struct CLICommandHelp: Equatable, Sendable {
 /// `CLIServer` answers them the same way for a request that reaches it.
 public enum CLIHelp {
     public static let charge = CLICommandHelp(name: "charge", usage: ChargeCommand.usage)
+    public static let display = CLICommandHelp(name: "display", usage: DisplayCommand.usage)
     /// Every module command, in the order the usage lists them. A module's `ModuleCommandLine` takes its entry here.
-    public static let commands = [charge]
+    public static let commands = [charge, display]
 
     static let helpWords: Set<String> = ["help", "--help", "-h"]
 

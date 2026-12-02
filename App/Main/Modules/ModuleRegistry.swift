@@ -12,6 +12,7 @@
             AIModule(host: host),
             MonitorModule(host: host),
             AudioModule(host: host),
+            DisplayModule(host: host),
             ChargeModule(host: host),
             ScreenTimeModule(host: host),
         ]

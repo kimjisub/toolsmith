@@ -369,3 +369,25 @@ struct MenuChoice: View {
         }
     }
 }
+
+/// A rounded menu button with a symbol, a word and a chevron (the sound screen's "Quick Configs", the
+/// display screen's sizes).
+struct PillMenu<Content: View>: View {
+    let title: String
+    let symbol: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Menu { content } label: {
+            HStack(spacing: Space.xs) {
+                Image(systemName: symbol).font(.role(.detail))
+                Text(title).font(.role(.secondary, weight: .medium)).lineLimit(1)
+                Image(systemName: "chevron.down").font(.role(.caption, weight: .bold))
+            }
+            .padding(.horizontal, Space.m).frame(height: 28)
+            .background(Fill.control, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+    }
+}

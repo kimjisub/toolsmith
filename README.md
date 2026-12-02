@@ -48,6 +48,7 @@ Every feature is a module you can turn off in Settings → Features.
 - **System monitor.** CPU, memory, disk, network, battery, temperature and power in the menu bar; per-core load, top apps, power flow, sensors, Wi-Fi/VPN details and history up to 28 days in the panel.
 - **Screen time.** How long you spent in each app, by hour and over the week. Recorded only on your Mac, deleted after 90 days.
 - **Battery charge limit.** Charge to a limit, then sail on the adapter (no charging, no draining) until the battery falls a few points below it; a lower limit pauses at the level instead of draining. Discharge to the limit and charge to 100% only when you ask. A small administrator helper does the work, on the firmware's own switches or macOS's charge limit.
+- **Displays.** Each display's size, HiDPI included (also the sizes System Settings hides), refresh rate, rotation, the main display, mirroring, and switching a display off while it stays plugged in. Brightness and contrast of monitors over DDC, also from the keyboard's brightness keys; a monitor that does not answer is dimmed by darkening its picture. Virtual displays for screen sharing, recording at a set size or a Mac without a monitor, and any monitor drawn sharp at any size through a HiDPI virtual display. Off until you turn it on.
 
 ### One menu bar panel
 
@@ -92,11 +93,16 @@ toolsmith charge discharge on|off
 toolsmith charge topup on|off
 toolsmith charge helper install --wait
 toolsmith charge helper uninstall
+toolsmith display list [--json]      # every display: size, refresh rate, rotation, brightness
+toolsmith display mode 3 2560x1440@60
+toolsmith display brightness main 70
+toolsmith display virtual add 1920x1080 --hidpi
+toolsmith display scale 3 3200x1800  # draw at any size; off to stop
 ```
 
 `toolsmith <command> --help` lists the rest. Installing the helper still needs one approval from a person in System Settings → General → Login Items: macOS does not let a program give it. Exit codes: 0 done, 1 refused or failed, 2 not understood.
 
-Coding agents driving the tool: [skills/toolsmith-cli/SKILL.md](skills/toolsmith-cli/SKILL.md) covers the commands, the helper's approval step, the limit's semantics and how to check the real state with `pmset`.
+Coding agents driving the tool: [skills/toolsmith-cli/SKILL.md](skills/toolsmith-cli/SKILL.md) covers the commands, the helper's approval step, the limit's semantics, how to check the real state with `pmset`, and the display commands.
 
 ## Privacy
 
