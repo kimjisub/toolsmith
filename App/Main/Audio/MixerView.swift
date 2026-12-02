@@ -300,26 +300,6 @@ private struct DeviceMenu<Content: View>: View {
     }
 }
 
-private struct PillMenu<Content: View>: View {
-    let title: String
-    let symbol: String
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        Menu { content } label: {
-            HStack(spacing: Space.xs) {
-                Image(systemName: symbol).font(.role(.detail))
-                Text(title).font(.role(.secondary, weight: .medium))
-                Image(systemName: "chevron.down").font(.role(.caption, weight: .bold))
-            }
-            .padding(.horizontal, Space.m).frame(height: 28)
-            .background(MixerStyle.control, in: Capsule())
-            .contentShape(Capsule())
-        }
-        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-    }
-}
-
 private func choice(_ title: String, symbol: String? = nil, checked: Bool, action: @escaping () -> Void) -> some View {
     MenuChoice(title: title, symbol: symbol, checked: checked, action: action)
 }
