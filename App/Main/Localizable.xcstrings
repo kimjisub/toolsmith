@@ -1371,6 +1371,22 @@
         }
       }
     },
+    "Captures will now be saved to %@ instead of %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Captures will now be saved to %1$@ instead of %2$@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 캡처를 %2$@ 대신 %1$@에 저장합니다."
+          }
+        }
+      }
+    },
     "Capturing the screen needs Screen Recording permission. Allow it in Capture in Settings." : {
       "localizations" : {
         "ko" : {
@@ -2011,6 +2027,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사했습니다. ⌘V로 붙여 넣으세요. (손쉬운 사용 권한을 주면 바로 붙습니다)"
+          }
+        }
+      }
+    },
+    "Copies from these apps will now be recorded in clipboard history: %@." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 다음 앱에서 복사한 내용도 클립보드 기록에 남습니다: %@."
           }
         }
       }
@@ -3277,6 +3303,16 @@
         }
       }
     },
+    "If you didn’t make this change, restore the previous settings." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 바꾼 것이 아니면 이전 설정으로 되돌리세요."
+          }
+        }
+      }
+    },
     "If you don’t have one, skip this and add it later in AI Search in Settings." : {
       "localizations" : {
         "ko" : {
@@ -3479,6 +3515,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "유지"
+          }
+        }
+      }
+    },
+    "Keep Changes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바뀐 대로 두기"
           }
         }
       }
@@ -5531,6 +5577,16 @@
         }
       }
     },
+    "Restore" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌리기"
+          }
+        }
+      }
+    },
     "Right" : {
       "localizations" : {
         "ko" : {
@@ -5907,6 +5963,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "설정"
+          }
+        }
+      }
+    },
+    "Settings were changed outside %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 밖에서 설정이 바뀌었습니다"
           }
         }
       }
@@ -6543,6 +6609,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 맥에서 키를 지웠습니다."
+          }
+        }
+      }
+    },
+    "The keychain couldn’t be read, so your snippets can’t be opened or changed. Unlock the keychain, then quit and reopen %@." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키체인을 읽지 못해 스니펫을 열거나 바꿀 수 없습니다. 키체인 잠금을 푼 뒤 %@ 앱을 종료하고 다시 여세요."
           }
         }
       }
@@ -7862,6 +7938,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 기능이 켜져 있는 동안 macOS는 가상 모니터를 연결된 모니터로 다룹니다. 화면 공유, 정해진 크기로 녹화하기, 모니터 없는 맥에 씁니다. 해상도, 회전, 위치는 실제 모니터처럼 바꿉니다."
+          }
+        }
+      }
+    },
+    "the Desktop" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데스크탑"
           }
         }
       }

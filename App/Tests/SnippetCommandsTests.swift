@@ -3,7 +3,7 @@ import XCTest
 
 @MainActor final class SnippetCommandsTests: XCTestCase {
     func testCommandsShape() {
-        let store = SnippetStore(fileURL: tempFile("snippets.json"))
+        let store = SnippetStore(fileURL: tempFile("snippets.json"), cipher: snippetCipher)
         let plain = store.add(name: "마무리", body: "감사합니다")!, asking = store.add(name: "인사", body: "\n{이름}님\n둘\n셋\n넷\n다섯\n여섯")!
         let source = SnippetCommandSource(store: store)
         var inserted: [String] = [], filled: [String] = [], made = 0
@@ -20,14 +20,14 @@ import XCTest
         XCTAssertEqual(inserted, ["마무리"]); XCTAssertEqual(filled, ["인사"]); XCTAssertEqual(made, 1)
     }
     func testFoundByNameAndBody() {
-        let store = SnippetStore(fileURL: tempFile("snippets.json")); let a = store.add(name: "인사", body: "회의 일정 건으로 연락드립니다")!
+        let store = SnippetStore(fileURL: tempFile("snippets.json"), cipher: snippetCipher); let a = store.add(name: "인사", body: "회의 일정 건으로 연락드립니다")!
         let engine = LauncherEngine(sources: [SnippetCommandSource(store: store)], usage: UsageLog(fileURL: tempFile()), now: { Fixture.now })
         engine.reload()
         XCTAssertEqual(engine.results(for: "인사").first?.commandIDs, [a.commandID])
         XCTAssertEqual(engine.results(for: "연락드").first?.commandIDs, [a.commandID])
     }
     func testSearchCommand() {
-        let source = SnippetCommandSource(store: SnippetStore(fileURL: tempFile("snippets.json")))
+        let source = SnippetCommandSource(store: SnippetStore(fileURL: tempFile("snippets.json"), cipher: snippetCipher))
         var searched = 0; source.onSearch = { searched += 1 }
         let search = source.commands()[0]
         XCTAssertEqual(search.id, "snippets.search"); XCTAssertEqual(search.hotkeyID, "snippets.search"); XCTAssertTrue(Set([search.title] + search.keywords).isSuperset(of: ["Search Snippets", "스니펫 검색"]))
@@ -35,7 +35,7 @@ import XCTest
         search.run(); XCTAssertEqual(searched, 1)
     }
     func testResultsWithinTheSnippetSection() {
-        let store = SnippetStore(fileURL: tempFile("snippets.json"))
+        let store = SnippetStore(fileURL: tempFile("snippets.json"), cipher: snippetCipher)
         let a = store.add(name: "인사", body: "회의 일정 건으로 연락드립니다")!, b = store.add(name: "마무리", body: "감사합니다")!
         let usage = UsageLog(fileURL: tempFile())
         let other = Command(id: "app:1", title: "인사 관리", subtitle: nil, keywords: [], section: Fixture.apps, icon: .symbol("doc"), hotkeyID: nil, run: {})
@@ -53,7 +53,7 @@ import XCTest
         XCTAssertEqual(ids("없는말"), [])
     }
     func testScopedResultsAreNotCutAtTheSectionLimit() {
-        let store = SnippetStore(fileURL: tempFile("snippets.json"))
+        let store = SnippetStore(fileURL: tempFile("snippets.json"), cipher: snippetCipher)
         for index in 0..<12 { _ = store.add(name: "멘트 \(index)", body: "내용") }
         let engine = LauncherEngine(sources: [SnippetCommandSource(store: store)], usage: UsageLog(fileURL: tempFile()), now: { Fixture.now })
         engine.reload()
