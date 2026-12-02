@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import XCTest
 @testable import ToolsmithKit
@@ -10,6 +11,9 @@ func tempFile(_ name: String = "file.json") -> URL {
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     return dir.appendingPathComponent(name)
 }
+
+/// The snippets' cipher in tests, with a fixed key so a store opened again reads what it saved.
+let snippetCipher = ClipCipher(key: SymmetricKey(data: Data(repeating: 7, count: 32)), purpose: "snippets")
 
 struct StubSource: CommandSource {
     let list: [Command]

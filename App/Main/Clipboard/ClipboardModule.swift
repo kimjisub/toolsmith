@@ -22,7 +22,7 @@ import ToolsmithKit
 
     init(host: ModuleHost) {
         self.host = host
-        store = ClipboardKey.load().flatMap {
+        store = SealingKey.load(SealingKey.clipboard).flatMap {
             try? ClipStore(directory: SettingsStore.supportDirectory.appendingPathComponent("clipboard", isDirectory: true), cipher: ClipCipher(key: $0))
         }
         source = store.map(ClipboardCommandSource.init(store:))
