@@ -7,7 +7,7 @@ import ToolsmithKit
 // the app does the work, so a command acts exactly as the same click in the app would. When the
 // app is not running it is started first. Help and unknown commands are answered here, without the app.
 
-let request = CLIRequest(arguments: Array(CommandLine.arguments.dropFirst()))
+let request = CLIRequest(arguments: Array(CommandLine.arguments.dropFirst()), workingDirectory: FileManager.default.currentDirectoryPath)
 
 /// Prints the answer, on standard error when it is a refusal or usage, and exits with its code.
 func finish(_ response: CLIResponse) -> Never {

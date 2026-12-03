@@ -11,9 +11,20 @@ public enum CLIEndpoint {
 public struct CLIRequest: Codable, Equatable, Sendable {
     /// Everything after the tool's name: `["charge", "limit", "80"]`.
     public var arguments: [String]
+    /// The tool's working directory, for relative paths (`toolsmith shelf add ./a.pdf`). nil from a tool older than this field.
+    public var workingDirectory: String?
 
-    public init(arguments: [String]) {
+    public init(arguments: [String], workingDirectory: String? = nil) {
         self.arguments = arguments
+        self.workingDirectory = workingDirectory
+    }
+
+    /// A path from the arguments, made absolute against the working directory (or the home folder) with `~` expanded.
+    public func absolutePath(_ path: String) -> String {
+        let expanded = (path as NSString).expandingTildeInPath
+        guard !expanded.hasPrefix("/") else { return (expanded as NSString).standardizingPath }
+        let base = workingDirectory ?? NSHomeDirectory()
+        return ((base as NSString).appendingPathComponent(expanded) as NSString).standardizingPath
     }
 
     /// `--json` anywhere asks for JSON output; the other arguments without it.
