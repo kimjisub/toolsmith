@@ -12,8 +12,9 @@ public struct CLICommandHelp: Equatable, Sendable {
 public enum CLIHelp {
     public static let charge = CLICommandHelp(name: "charge", usage: ChargeCommand.usage)
     public static let display = CLICommandHelp(name: "display", usage: DisplayCommand.usage)
+    public static let shelf = CLICommandHelp(name: "shelf", usage: ShelfCommand.usage)
     /// Every module command, in the order the usage lists them. A module's `ModuleCommandLine` takes its entry here.
-    public static let commands = [charge, display]
+    public static let commands = [charge, display, shelf]
 
     static let helpWords: Set<String> = ["help", "--help", "-h"]
 

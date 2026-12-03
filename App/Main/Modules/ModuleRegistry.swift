@@ -6,6 +6,7 @@
             LauncherModule(host: host),
             AppsModule(host: host),
             ClipboardModule(host: host),
+            DropShelfModule(host: host),
             SnippetsModule(host: host),
             WindowsModule(host: host),
             CaptureModule(host: host),

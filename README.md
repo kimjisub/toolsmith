@@ -41,6 +41,7 @@ Every feature is a module you can turn off in Settings → Features.
 </p>
 <p align="center"><sub>Clipboard history (⌥V): what you copied, newest first, with the app it came from.</sub></p>
 
+- **Drop Shelf.** Start dragging anything and a shelf comes out at the edge of the screen. Leave files, folders, text, links and images on it, then drag them where they go; several files dropped together travel as one stack. Files stay where they are (the shelf follows them when they move), Quick Look, Show in Finder, pin and copy are a right click away, and the clipboard goes on the shelf from the launcher. Off until you turn it on.
 - **Snippets.** Save messages you write again and again and paste them into the app in use. Put `{name}` in the text and you are asked for the value when you paste.
 - **Window snapping.** 18 layouts (halves, thirds, quarters, center, next display, restore) from the launcher or shortcuts.
 - **Screen capture and recording.** Area, window, full-screen and scrolling captures, annotation, text recognition, color picker, pixel ruler, MP4 and GIF recording.
@@ -98,6 +99,8 @@ toolsmith display mode 3 2560x1440@60
 toolsmith display brightness main 70
 toolsmith display virtual add 1920x1080 --hidpi
 toolsmith display scale 3 3200x1800  # draw at any size; off to stop
+toolsmith shelf add ~/Downloads/a.pdf b.png   # put files on the drop shelf (one stack)
+toolsmith shelf list [--json]
 ```
 
 `toolsmith <command> --help` lists the rest. Installing the helper still needs one approval from a person in System Settings → General → Login Items: macOS does not let a program give it. Exit codes: 0 done, 1 refused or failed, 2 not understood.
