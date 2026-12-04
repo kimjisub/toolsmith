@@ -74,7 +74,7 @@ import ToolsmithKit
         guard modules.isEnabled(module.descriptor.id) else {
             return .failure("\(module.descriptor.title) is switched off. Switch it on in \(AppIdentity.name) Settings → Features.")
         }
-        return await commandLine.run(CLIRequest(arguments: Array(request.arguments.drop { $0 != first }.dropFirst())))
+        return await commandLine.run(CLIRequest(arguments: Array(request.arguments.drop { $0 != first }.dropFirst()), workingDirectory: request.workingDirectory))
     }
 
     private struct Status: Codable {

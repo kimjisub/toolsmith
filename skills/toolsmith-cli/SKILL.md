@@ -1,6 +1,6 @@
 ---
 name: toolsmith-cli
-description: "Use when driving toolsmith from a terminal or agent: charge limit, helper, displays (size, refresh, rotation, brightness over DDC, virtual and scaled displays), status. Verify with pmset and system_profiler."
+description: "Use when driving toolsmith from a terminal or agent: charge limit, helper, displays (size, refresh, rotation, brightness over DDC, virtual and scaled displays), the drop shelf, status. Verify with pmset and system_profiler."
 ---
 
 # toolsmith CLI
@@ -25,6 +25,7 @@ Output is English and stable; add `--json` anywhere for structured output. Exit 
 | `status` | The app's version and which features run |
 | `charge …` | Battery charging, see below |
 | `display …` | Displays, see [Displays](#displays) |
+| `shelf …` | The drop shelf, see [Drop shelf](#drop-shelf) |
 
 `toolsmith charge --help`:
 
@@ -111,6 +112,23 @@ Verify independently:
 toolsmith display list --json
 system_profiler SPDisplaysDataType   # "UI Looks like", "Mirror", "Online"; virtual displays appear by name
 ```
+
+## Drop shelf
+
+The Drop Shelf feature is off until switched on (Settings → Features).
+
+| Command | Does |
+|---|---|
+| `shelf list` | Entries, newest first: number, title, kind (`files`, `text`, `link`, `image`), pinned, id, and the paths (also plain `shelf`) |
+| `shelf add <path>...` | Put files or folders on the shelf; several in one command make one stack. Relative paths are taken from the folder the command runs in |
+| `shelf text <text>` | Put a piece of text on the shelf |
+| `shelf remove <number\|id>` | Take an entry off (numbers as `shelf list` prints them; they shift as entries come and go, so read them first) |
+| `shelf clear [--all]` | Take off everything but pinned entries (`--all`: pinned too) |
+| `shelf show` / `shelf hide` | Bring the shelf out at the screen's edge, or put it away |
+
+- The shelf holds references: removing an entry or clearing never touches the files themselves. Images that came without a file, and files received from apps that hand files over by promise (Mail attachments, Photos), live in the shelf's folder and are deleted with their entry.
+- Moved and renamed files are followed; deleted files leave the shelf the next time it is read (`shelf list` reads it).
+- Adding the same files, text or link again moves the existing entry to the top instead of repeating it.
 
 ## Give everything back
 
