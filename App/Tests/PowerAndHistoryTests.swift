@@ -40,6 +40,33 @@ final class PowerAndHistoryTests: XCTestCase {
         XCTAssertEqual(battery.stateText(locale: english), "On battery, 45 min left")
     }
 
+    func testBatteryFlowAndLow() {
+        func power(adapter: Double?, battery: Double?) -> PowerBreakdown {
+            var power = PowerBreakdown()
+            (power.adapter, power.battery) = (adapter, battery)
+            return power
+        }
+        var battery = BatteryInfo()
+        battery.level = 15
+        battery.onAdapter = true
+        battery.isCharging = true
+        XCTAssertEqual(battery.flow(power: power(adapter: 60, battery: 20)), .charging)
+        XCTAssertFalse(battery.isLow(power: power(adapter: 60, battery: 20)))
+        battery.isCharging = false
+        // Holding on the adapter, as read on a MacBook Pro: the battery still shows a few watts out.
+        XCTAssertEqual(battery.flow(power: power(adapter: 28.8, battery: -2.7)), .holding)
+        XCTAssertEqual(battery.flow(power: PowerBreakdown()), .holding)
+        XCTAssertFalse(battery.isLow(power: power(adapter: 28.8, battery: -2.7)))
+        // A discharge on request cuts the adapter off.
+        XCTAssertEqual(battery.flow(power: power(adapter: 0.2, battery: -9)), .discharging)
+        XCTAssertEqual(battery.flow(power: power(adapter: nil, battery: -9)), .discharging)
+        XCTAssertTrue(battery.isLow(power: power(adapter: 0.2, battery: -9)))
+        battery.onAdapter = false
+        XCTAssertEqual(battery.flow(power: PowerBreakdown()), .discharging)
+        battery.level = 21
+        XCTAssertFalse(battery.isLow(power: PowerBreakdown()))
+    }
+
     func testEnergyModeFromPmset() {
         XCTAssertEqual(EnergyMode.parse(pmset: "System-wide power settings:\n powermode            2\n sleep 1"), .high)
         XCTAssertEqual(EnergyMode.parse(pmset: " lowpowermode         1\n"), .low)

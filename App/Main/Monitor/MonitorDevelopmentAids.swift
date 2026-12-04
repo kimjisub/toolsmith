@@ -50,6 +50,37 @@ extension MonitorModule {
             }
             exit(0)
         }
+        // Development aid: draw the battery's menu bar graph charging, holding, going down and low into a picture, and quit.
+        if let index = CommandLine.arguments.firstIndex(of: "--render-battery-demo"), index + 1 < CommandLine.arguments.count {
+            func battery(_ level: Double, charging: Bool, adapter: Bool) -> BatteryInfo {
+                var battery = BatteryInfo()
+                (battery.level, battery.isCharging, battery.onAdapter) = (level, charging, adapter)
+                return battery
+            }
+            func power(adapter: Double?, battery: Double) -> PowerBreakdown {
+                var power = PowerBreakdown()
+                (power.adapter, power.battery) = (adapter, battery)
+                return power
+            }
+            let cases: [(BatteryInfo, PowerBreakdown)] = [(battery(45, charging: true, adapter: true), power(adapter: 60, battery: 30)),
+                                                          (battery(80, charging: false, adapter: true), power(adapter: 28.8, battery: -2.7)),
+                                                          (battery(60, charging: false, adapter: false), power(adapter: nil, battery: -12)),
+                                                          (battery(12, charging: false, adapter: false), power(adapter: nil, battery: -9))]
+            let output = MenuBarRenderer.draw(cases.enumerated().map { (id: "battery\($0.offset)", glyph: MenuBarGlyph(pieces: MonitorMenuBar.batteryPieces($0.element.0, power: $0.element.1), spoken: "")) })
+            let scale: CGFloat = 4
+            let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(output.image.size.width * scale) + 40, pixelsHigh: Int(MenuBarRenderer.height * scale) + 20,
+                                          bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+            NSAppearance(named: .darkAqua)?.performAsCurrentDrawingAppearance {
+                NSColor(white: 0.12, alpha: 1).setFill()
+                NSRect(x: 0, y: 0, width: bitmap.pixelsWide, height: bitmap.pixelsHigh).fill()
+                output.image.draw(in: NSRect(x: 20, y: 10, width: output.image.size.width * scale, height: output.image.size.height * scale))
+            }
+            NSGraphicsContext.restoreGraphicsState()
+            try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: CommandLine.arguments[index + 1]))
+            exit(0)
+        }
         if let index = arguments.firstIndex(of: "--show-monitor") {
             // Development aid: open the monitor as if its menu bar item was clicked, optionally with a section's details.
             let section = index + 1 < arguments.count ? MonitorSection(rawValue: arguments[index + 1]) : nil

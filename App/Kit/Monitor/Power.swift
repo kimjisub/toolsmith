@@ -59,6 +59,23 @@ public struct BatteryInfo: Equatable, Sendable {
         return min(100, Double(maximumCapacity) / Double(designCapacity) * 100)
     }
 
+    /// Which way the charge moves.
+    public enum Flow: Equatable, Sendable { case charging, holding, discharging }
+
+    /// On the adapter the battery is going down when it gives more than the adapter: a discharge
+    /// on request cuts the adapter off. While holding, the battery still reads a few watts out.
+    public func flow(power: PowerBreakdown) -> Flow {
+        if isCharging { return .charging }
+        if !onAdapter { return .discharging }
+        if let battery = power.battery, -battery > max(power.adapter ?? 0, 1) { return .discharging }
+        return .holding
+    }
+
+    /// 20% or less and going down.
+    public func isLow(power: PowerBreakdown) -> Bool {
+        level <= 20 && flow(power: power) == .discharging
+    }
+
     /// The system's verdict in the app's language.
     public var conditionText: String? { conditionText(locale: .app) }
 
