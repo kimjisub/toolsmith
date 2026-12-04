@@ -25,6 +25,13 @@ public struct JSONDocument<Value: Codable> {
         return nil
     }
 
+    /// For a file that was read but whose content cannot be used (sealed under another key, or
+    /// altered): kept aside like a file that could not be read.
+    public mutating func setAside(now: Date = Date()) {
+        loadFailed = true
+        canWrite = moveAside(now: now)
+    }
+
     public func save(_ value: Value) {
         guard canWrite else { return }
         let encoder = JSONEncoder()

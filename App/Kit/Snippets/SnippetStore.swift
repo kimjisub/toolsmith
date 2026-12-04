@@ -1,29 +1,56 @@
 import Foundation
 
 /// The snippets of this Mac, kept in one JSON file. They never leave the Mac.
+///
+/// The file holds the snippets sealed with a `ClipCipher` (the app keeps its key in the keychain), so
+/// another program of the same user reading the file gets nothing it can use, and cannot change or
+/// slip in a snippet the user would later paste.
 public final class SnippetStore {
     private struct File: Codable {
-        var schemaVersion = 1
-        var snippets: [Snippet]
+        /// 2: the snippets are sealed (`sealed`). 1 kept them in the open (`snippets`); such a file is
+        /// read once and sealed in place.
+        var schemaVersion = 2
+        var snippets: [Snippet]?
+        var sealed: Data?
     }
 
+    /// The field the sealed list is bound to.
+    private static let field = "snippets"
+
     private var document: JSONDocument<File>
+    private let cipher: ClipCipher?
     private let now: () -> Date
     /// In the order they were made.
     public private(set) var snippets: [Snippet] = []
-    /// True when a file was there and could not be read. That file was moved aside
-    /// (`snippets.broken.json`) rather than overwritten, so it can be repaired and put back.
+    /// True when a file was there and could not be read, or was sealed under another key or altered.
+    /// That file was moved aside (`snippets.broken.json`) rather than overwritten, so it can be put back.
     public var loadFailed: Bool { document.loadFailed }
-    /// False when a file that could not be read is still in place: writing would replace it.
-    private var canWrite: Bool { document.canWrite }
+    /// True when there is no key (the keychain could not be read): the file is left alone, nothing is
+    /// shown and nothing can be saved.
+    public var isLocked: Bool { cipher == nil }
+    /// False when a file that could not be read is still in place, or there is no key: writing would
+    /// replace the file.
+    private var canWrite: Bool { cipher != nil && document.canWrite }
 
-    public init(fileURL: URL, now: @escaping () -> Date = Date.init) {
+    public init(fileURL: URL, cipher: ClipCipher?, now: @escaping () -> Date = Date.init) {
         document = JSONDocument(fileURL: fileURL)
+        self.cipher = cipher
         self.now = now
-        guard let file = document.load(now: now()) else { return }
+        guard let cipher, let file = document.load(now: now()) else { return }
+        let loaded: [Snippet]
+        if let sealed = file.sealed {
+            guard let opened = try? cipher.open(sealed, field: Self.field), let list = try? Self.decoder.decode([Snippet].self, from: opened) else {
+                document.setAside(now: now())
+                return
+            }
+            loaded = list
+        } else {
+            loaded = file.snippets ?? []
+        }
         // A hand-edited file may repeat an id or hold an entry with nothing in it.
         var seen: Set<UUID> = []
-        snippets = file.snippets.filter { Snippet.isValid(name: $0.name, body: $0.body) && seen.insert($0.id).inserted }
+        snippets = loaded.filter { Snippet.isValid(name: $0.name, body: $0.body) && seen.insert($0.id).inserted }
+        if file.sealed == nil, file.snippets != nil { save() }
     }
 
     public func snippet(_ id: UUID) -> Snippet? { snippets.first { $0.id == id } }
@@ -56,6 +83,19 @@ public final class SnippetStore {
     }
 
     private func save() {
-        document.save(File(snippets: snippets))
+        guard let cipher, let data = try? Self.encoder.encode(snippets), let sealed = try? cipher.seal(data, field: Self.field) else { return }
+        document.save(File(sealed: sealed))
     }
+
+    private static let encoder: JSONEncoder = {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        return encoder
+    }()
+
+    private static let decoder: JSONDecoder = {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }()
 }

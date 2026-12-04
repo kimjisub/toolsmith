@@ -70,6 +70,8 @@ import ToolsmithKit
 
     /// Starts the modules that are switched on and puts the app in the menu bar.
     func launch() {
+        // Before any module starts: a clipboard exclusion removed outside the app must not record a copy first.
+        SettingsGuard.watch(settings)?.store(in: &subscriptions)
         seedHotkeys()
         modules.onChange = { [weak self] in self?.modulesChanged() }
         modules.activate()
