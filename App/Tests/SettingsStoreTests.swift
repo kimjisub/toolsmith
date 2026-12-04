@@ -79,6 +79,7 @@ final class SettingsStoreTests: XCTestCase {
         let old = tempFile(); try Data(#"{"schemaVersion":1}"#.utf8).write(to: old)
         let settings = SettingsStore(fileURL: old).settings
         XCTAssertNil(settings.captureFolder); XCTAssertTrue(settings.captureCopiesToClipboard); XCTAssertEqual(settings.colorFormat, .hex)
+        XCTAssertFalse(settings.captureSavesAutomatically); XCTAssertTrue(settings.captureShowsPreview)
     }
 
     func testRecordingSettingsDefaultToSilent() throws {

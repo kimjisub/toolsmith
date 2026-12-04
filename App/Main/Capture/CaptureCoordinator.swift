@@ -261,12 +261,17 @@ import ToolsmithKit
         }
     }
 
-    /// A new capture: to the clipboard (if the setting says so) and onto a preview card.
+    /// A new capture: to the clipboard, to the capture folder and onto a preview card, as the settings say.
     private func deliver(_ image: CapturedImage) async {
         // Encoding a full-screen or scrolling capture takes a moment; keep it off the main thread and do it once.
         let png = await Task.detached(priority: .userInitiated) { image.pngData }.value
-        if settings().captureCopiesToClipboard, let png { Self.copy(png: png) }
-        cards.add(image, png: png)
+        let settings = settings()
+        if settings.captureCopiesToClipboard, let png { Self.copy(png: png) }
+        let savedTo = settings.captureSavesAutomatically ? save(png: png, announce: false) : nil
+        // A capture neither copied nor saved would be lost, so it gets a card even with previews off.
+        if settings.captureShowsPreview || (!settings.captureCopiesToClipboard && savedTo == nil) {
+            cards.add(image, png: png, saved: savedTo != nil)
+        }
     }
 
     static func copy(_ capture: CapturedImage) {
@@ -283,8 +288,13 @@ import ToolsmithKit
 
     /// Saves to the capture folder. Returns where it went, or nil (after telling the user why).
     @discardableResult func save(_ capture: CapturedImage) -> URL? {
+        save(png: capture.pngData, announce: true)
+    }
+
+    /// `announce` says where it went; a failure is always said.
+    private func save(png data: Data?, announce: Bool) -> URL? {
         let folder = Self.folder(settings())
-        guard let data = capture.pngData else {
+        guard let data else {
             notify(String(localized: "Couldn’t save the image."))
             return nil
         }
@@ -292,7 +302,7 @@ import ToolsmithKit
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let url = CaptureFileName.uniqueURL(in: folder, name: CaptureFileName.name(date: Date(), ext: "png"))
             try data.write(to: url, options: .atomic)
-            notify(String(localized: "Saved to \(folder.lastPathComponent)."))
+            if announce { notify(String(localized: "Saved to \(folder.lastPathComponent).")) }
             return url
         } catch {
             notify(String(localized: "Couldn’t save: \(error.localizedDescription)"))

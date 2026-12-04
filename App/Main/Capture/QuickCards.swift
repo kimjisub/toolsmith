@@ -47,7 +47,7 @@ struct QuickCard: Identifiable {
     override var canBecomeKey: Bool { false }
 
     /// `png` is the picture already encoded (encoding a large capture is slow; it is done once, off the main thread).
-    func add(_ capture: CapturedImage, png: Data?) {
+    func add(_ capture: CapturedImage, png: Data?, saved: Bool = false) {
         // Written to a scratch folder so the card can be dragged out as a file.
         var fileURL: URL?
         if let data = png {
@@ -56,7 +56,7 @@ struct QuickCard: Identifiable {
             let url = CaptureFileName.uniqueURL(in: folder, name: CaptureFileName.name(date: Date(), ext: "png"))
             if (try? data.write(to: url)) != nil { fileURL = url }
         }
-        model.cards.append(QuickCard(capture: capture, fileURL: fileURL))
+        model.cards.append(QuickCard(capture: capture, fileURL: fileURL, saved: saved))
         if model.cards.count > QuickCardModel.limit {
             let pushedOut = model.cards.prefix(model.cards.count - QuickCardModel.limit)
             pushedOut.forEach(Self.removeFile)

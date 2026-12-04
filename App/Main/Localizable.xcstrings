@@ -501,6 +501,16 @@
         }
       }
     },
+    "A card at the bottom left to copy, save, pin, annotate or recognize text" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왼쪽 아래 카드에서 복사, 저장, 고정, 그리기, 글자 인식을 합니다"
+          }
+        }
+      }
+    },
     "A charge limit only matters on a MacBook" : {
       "localizations" : {
         "ko" : {
@@ -1377,12 +1387,12 @@
         }
       }
     },
-    "Capture an area, a window or the whole screen. Each capture appears at the bottom left, where you can copy it, save it, pin it or recognize its text." : {
+    "Capture an area, a window or the whole screen, then copy it, save it or keep it on a card at the bottom left." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화면의 영역, 창, 전체를 찍습니다. 찍은 그림은 왼쪽 아래에 떠서 복사, 저장, 고정, 글자 읽기를 고를 수 있습니다."
+            "value" : "영역, 창, 화면 전체를 찍어 클립보드에 복사하거나 저장하거나 왼쪽 아래 카드에 둡니다."
           }
         }
       }
@@ -2957,6 +2967,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "항목"
+          }
+        }
+      }
+    },
+    "Every capture goes to the save location" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찍은 이미지를 모두 저장 폴더에 넣습니다"
           }
         }
       }
@@ -5923,6 +5943,16 @@
         }
       }
     },
+    "Save Automatically" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찍자마자 저장"
+          }
+        }
+      }
+    },
     "Save Current Settings…" : {
       "localizations" : {
         "ko" : {
@@ -6309,6 +6339,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이름 보기"
+          }
+        }
+      }
+    },
+    "Show Preview" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리보기 카드"
           }
         }
       }

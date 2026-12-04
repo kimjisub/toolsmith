@@ -7,7 +7,7 @@ struct CapturePane: View {
     @ObservedObject var settings: SettingsStore
 
     var body: some View {
-        SettingsLead(text: String(localized: "Capture an area, a window or the whole screen. Each capture appears at the bottom left, where you can copy it, save it, pin it or recognize its text."))
+        SettingsLead(text: String(localized: "Capture an area, a window or the whole screen, then copy it, save it or keep it on a card at the bottom left."))
         SettingsSection(title: String(localized: "After Capturing")) {
             SettingsRow(title: String(localized: "Save Location"), detail: (CaptureCoordinator.folder(settings.settings).path as NSString).abbreviatingWithTildeInPath) {
                 if settings.settings.captureFolder != nil {
@@ -15,7 +15,9 @@ struct CapturePane: View {
                 }
                 RowButton(String(localized: "Change…"), action: chooseFolder)
             }
+            ToggleRow(title: String(localized: "Save Automatically"), detail: String(localized: "Every capture goes to the save location"), isOn: settings.binding(\.captureSavesAutomatically))
             ToggleRow(title: String(localized: "Copy to Clipboard After Capturing"), detail: String(localized: "Paste right away without saving first"), isOn: settings.binding(\.captureCopiesToClipboard))
+            ToggleRow(title: String(localized: "Show Preview"), detail: String(localized: "A card at the bottom left to copy, save, pin, annotate or recognize text"), isOn: settings.binding(\.captureShowsPreview))
             PickerRow(title: String(localized: "Color Format"), detail: String(localized: "How a color from the color picker is copied"), selection: settings.binding(\.colorFormat),
                       options: ColorFormat.allCases, label: \.title)
         }

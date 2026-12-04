@@ -26,6 +26,10 @@ public struct Settings: Codable, Equatable {
     public var captureFolder: String?
     /// Whether a new capture also goes to the clipboard.
     public var captureCopiesToClipboard: Bool = true
+    /// Whether every capture is saved to `captureFolder` as soon as it is taken.
+    public var captureSavesAutomatically: Bool = false
+    /// Whether a new capture waits on a card at the bottom left.
+    public var captureShowsPreview: Bool = true
     public var colorFormat: ColorFormat = .hex
     /// Whether a screen recording includes the Mac's own sound, and the microphone.
     public var recordSystemAudio: Bool = false
@@ -64,6 +68,8 @@ public struct Settings: Codable, Equatable {
         aiModel = model.isEmpty ? AIRequest.defaultModel : model
         captureFolder = try container.decodeIfPresent(String.self, forKey: .captureFolder)
         captureCopiesToClipboard = try container.decodeIfPresent(Bool.self, forKey: .captureCopiesToClipboard) ?? true
+        captureSavesAutomatically = try container.decodeIfPresent(Bool.self, forKey: .captureSavesAutomatically) ?? false
+        captureShowsPreview = try container.decodeIfPresent(Bool.self, forKey: .captureShowsPreview) ?? true
         colorFormat = (try? container.decodeIfPresent(ColorFormat.self, forKey: .colorFormat)) ?? .hex
         recordSystemAudio = try container.decodeIfPresent(Bool.self, forKey: .recordSystemAudio) ?? false
         recordMicrophone = try container.decodeIfPresent(Bool.self, forKey: .recordMicrophone) ?? false
