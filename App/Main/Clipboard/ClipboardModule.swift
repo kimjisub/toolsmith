@@ -136,8 +136,9 @@ import ToolsmithKit
 
     /// Opens an image entry in the annotation editor. Its Copy adds the result to the history as a new entry.
     private func edit(_ item: ClipItem) {
-        guard let store, let url = store.blobURL(for: item),
-              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+        // The stored image is sealed on disk; the store hands back the opened bytes.
+        guard let store, let data = store.blob(for: item),
+              let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
             host.notify(String(localized: "The contents of this item can no longer be found."))
             return
