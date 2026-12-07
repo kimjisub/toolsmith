@@ -61,9 +61,12 @@ public enum ShelfCommand: Equatable, Sendable {
 
     /// The entry a `remove` means, or nil.
     public static func entry(_ reference: String, in contents: DropShelfContents) -> ShelfEntry? {
-        if let number = Int(reference) {
-            return contents.entries.indices.contains(number - 1) ? contents.entries[number - 1] : nil
+        if let number = Int(reference), contents.entries.indices.contains(number - 1) {
+            return contents.entries[number - 1]
         }
+        // Otherwise the start of an id, which may itself be all digits ("575222…"). At least four
+        // characters, so a number past the end is not taken as an id that happens to start with it.
+        guard reference.count >= 4 else { return nil }
         let matches = contents.entries.filter { $0.id.uuidString.lowercased().hasPrefix(reference.lowercased()) }
         return matches.count == 1 ? matches[0] : nil
     }

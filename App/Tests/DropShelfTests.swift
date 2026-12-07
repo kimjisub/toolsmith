@@ -123,6 +123,10 @@ final class DropShelfTests: XCTestCase {
         XCTAssertEqual(ShelfCommand.entry("2", in: shelf)?.text, "older")
         XCTAssertNil(ShelfCommand.entry("3", in: shelf))
         XCTAssertEqual(ShelfCommand.entry(String(shelf.entries[0].id.uuidString.prefix(6)), in: shelf)?.id, shelf.entries[0].id)
+        var numeric = DropShelfContents()
+        numeric.add(ShelfEntry(id: UUID(uuidString: "57522245-9BC7-4DDB-9A63-362ABA6CBBD9")!, kind: .text, text: "digits", addedAt: day))
+        XCTAssertEqual(ShelfCommand.entry("575222", in: numeric)?.text, "digits", "an id that starts with digits")
+        XCTAssertNil(ShelfCommand.entry("5", in: numeric), "a number past the end, not an id")
         XCTAssertEqual(ShelfReport(shelf, imagePath: { $0 }).text, """
         1  x.pdf and 1 more  [files]  \(shelf.entries[0].id.uuidString.prefix(8).lowercased())
             /a/x.pdf
