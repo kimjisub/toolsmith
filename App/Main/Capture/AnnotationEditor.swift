@@ -36,6 +36,21 @@ import ToolsmithKit
     }
 }
 
+extension AnnotationEditorWindow {
+    /// Opens the editor on a picture. Copy puts the result on the clipboard (and so in its history);
+    /// Save writes it to the capture folder.
+    static func edit(_ capture: CapturedImage, settings: @escaping () -> ToolsmithKit.Settings, notify: @escaping (String) -> Void) {
+        show(capture,
+             onCopy: { result in
+                 CaptureCoordinator.copy(result)
+                 notify(String(localized: "Annotated image copied."))
+             },
+             onSave: { result in
+                 CaptureCoordinator.save(png: result.pngData, settings: settings(), announce: true, notify: notify)
+             })
+    }
+}
+
 /// The window where a capture gets its arrows, boxes, text, highlights and mosaics.
 @MainActor final class AnnotationEditorWindow: NSWindow, NSWindowDelegate {
     private static var open: [AnnotationEditorWindow] = []

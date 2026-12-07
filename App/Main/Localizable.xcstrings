@@ -501,16 +501,6 @@
         }
       }
     },
-    "A card at the bottom left to copy, save, pin, annotate or recognize text" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "왼쪽 아래 카드에서 복사, 저장, 고정, 그리기, 글자 인식을 합니다"
-          }
-        }
-      }
-    },
     "A charge limit only matters on a MacBook" : {
       "localizations" : {
         "ko" : {
@@ -847,6 +837,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "허락됨"
+          }
+        }
+      }
+    },
+    "Also Copy to Clipboard" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클립보드에도 복사"
           }
         }
       }
@@ -1387,12 +1387,12 @@
         }
       }
     },
-    "Capture an area, a window or the whole screen, then copy it, save it or keep it on a card at the bottom left." : {
+    "Capture an area, a window or the whole screen to the clipboard. Clipboard history keeps each capture to paste again or edit (⌘E)." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영역, 창, 화면 전체를 찍어 클립보드에 복사하거나 저장하거나 왼쪽 아래 카드에 둡니다."
+            "value" : "영역, 창, 전체 화면을 찍어 클립보드에 넣습니다. 찍은 이미지는 클립보드 기록에 남아 다시 붙여 넣거나 편집(⌘E)할 수 있습니다."
           }
         }
       }
@@ -2157,16 +2157,6 @@
         }
       }
     },
-    "Copy to Clipboard After Capturing" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "찍자마자 클립보드에 복사"
-          }
-        }
-      }
-    },
     "Core %lld: %@" : {
       "localizations" : {
         "en" : {
@@ -2697,16 +2687,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "완료"
-          }
-        }
-      }
-    },
-    "Double-click or press esc to close" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "두 번 누르거나 esc로 닫기"
           }
         }
       }
@@ -3521,16 +3501,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이미지 %1$lld×%2$lld"
-          }
-        }
-      }
-    },
-    "Image copied." : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그림을 복사했습니다."
           }
         }
       }
@@ -5212,6 +5182,16 @@
         }
       }
     },
+    "Paste a saved capture right away" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장한 캡처를 바로 붙여 넣습니다"
+          }
+        }
+      }
+    },
     "Paste from Other Apps" : {
       "localizations" : {
         "ko" : {
@@ -5228,16 +5208,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "쓰던 앱에 붙여넣기"
-          }
-        }
-      }
-    },
-    "Paste right away without saving first" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "저장하지 않고 바로 붙여 넣을 수 있습니다"
           }
         }
       }
@@ -5973,16 +5943,6 @@
         }
       }
     },
-    "Saved" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "저장됨"
-          }
-        }
-      }
-    },
     "Saved History" : {
       "localizations" : {
         "ko" : {
@@ -6343,16 +6303,6 @@
         }
       }
     },
-    "Show Preview" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "미리보기 카드"
-          }
-        }
-      }
-    },
     "Show Screen Time" : {
       "localizations" : {
         "ko" : {
@@ -6689,16 +6639,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "온도 센서를 읽을 수 없습니다"
-          }
-        }
-      }
-    },
-    "Text" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "글자"
           }
         }
       }

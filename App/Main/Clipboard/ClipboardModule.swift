@@ -62,6 +62,7 @@ import ToolsmithKit
     private func wire() {
         guard let source, let shelf else { return }
         shelf.onPaste = { [weak self] item, plain in self?.paste(item, plain: plain) }
+        shelf.onEdit = { [weak self] item in self?.edit(item) }
         shelf.bannerText = { [weak host] in
             if !ClipboardMonitor.canRead { return String(localized: "macOS is blocking clipboard access, so new copies are not recorded. See Clipboard in Settings.") }
             if host?.settings.settings.clipboardPaused == true { return String(localized: "Recording is paused.") }
@@ -131,6 +132,21 @@ import ToolsmithKit
                 self?.host.notify(String(localized: "Copied. Press ⌘V to paste. (With Accessibility access it pastes right away.)"))
             }
         }
+    }
+
+    /// Opens an image entry in the annotation editor. Its Copy adds the result to the history as a new entry.
+    private func edit(_ item: ClipItem) {
+        guard let store, let url = store.blobURL(for: item),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+            host.notify(String(localized: "The contents of this item can no longer be found."))
+            return
+        }
+        // The history does not keep the scale a picture had; the display's own is right for screenshots taken on it.
+        let scale = AnnotationEditorWindow.activeScreen?.backingScaleFactor ?? 2
+        AnnotationEditorWindow.edit(CapturedImage(image: image, scale: scale),
+                                    settings: { [weak host] in host?.settings.settings ?? ToolsmithKit.Settings() },
+                                    notify: { [weak host] text in host?.notify(text) })
     }
 
     func purge() {

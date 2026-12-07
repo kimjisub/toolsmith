@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import ToolsmithKit
 
 #if TOOLSMITH_DEV
@@ -34,6 +34,15 @@ extension ClipboardModule {
             let draft = ClipDraft(kind: kind, text: text, data: nil, fileURLs: [], sourceBundleID: bundleID, sourceName: name, width: nil, height: nil)
             _ = try? store.record(draft, at: Date().addingTimeInterval(-minutesAgo * 60))
         }
+        // The newest copy is a made-up screenshot, so the image card and its ⌘E hint show too.
+        let picture = FileManager.default.temporaryDirectory.appendingPathComponent("\(AppIdentity.compactName)-clipboard-demo.png")
+        AnnotationDemo.render(to: picture)
+        if let data = try? Data(contentsOf: picture), let bitmap = NSBitmapImageRep(data: data) {
+            let draft = ClipDraft(kind: .image, text: nil, data: data, fileURLs: [], sourceBundleID: "com.apple.Preview", sourceName: korean ? "미리보기" : "Preview",
+                                  width: bitmap.pixelsWide, height: bitmap.pixelsHigh)
+            _ = try? store.record(draft, at: Date().addingTimeInterval(-60))
+        }
+        try? FileManager.default.removeItem(at: picture)
         changed()
     }
 }

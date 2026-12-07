@@ -79,7 +79,17 @@ final class SettingsStoreTests: XCTestCase {
         let old = tempFile(); try Data(#"{"schemaVersion":1}"#.utf8).write(to: old)
         let settings = SettingsStore(fileURL: old).settings
         XCTAssertNil(settings.captureFolder); XCTAssertTrue(settings.captureCopiesToClipboard); XCTAssertEqual(settings.colorFormat, .hex)
-        XCTAssertFalse(settings.captureSavesAutomatically); XCTAssertTrue(settings.captureShowsPreview)
+        XCTAssertFalse(settings.captureSavesAutomatically); XCTAssertTrue(settings.capturesToClipboard)
+    }
+
+    func testCaptureGoesToClipboardUnlessSavedAutomatically() {
+        var settings = Settings()
+        settings.captureCopiesToClipboard = false
+        XCTAssertTrue(settings.capturesToClipboard)
+        settings.captureSavesAutomatically = true
+        XCTAssertFalse(settings.capturesToClipboard)
+        settings.captureCopiesToClipboard = true
+        XCTAssertTrue(settings.capturesToClipboard)
     }
 
     func testRecordingSettingsDefaultToSilent() throws {
