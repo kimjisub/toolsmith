@@ -118,7 +118,7 @@ import XCTest
     // MARK: Snippet search
 
     private func snippetModel() -> (LauncherModel, Snippet, Snippet) {
-        let store = SnippetStore(fileURL: tempFile("snippets.json"))
+        let store = SnippetStore(fileURL: tempFile("snippets.json"), cipher: snippetCipher)
         let a = store.add(name: "인사", body: "{이름}님")!, b = store.add(name: "마무리", body: "감사합니다")!
         let engine = LauncherEngine(sources: [StubSource(list: Fixture.commands(log: log)), SnippetCommandSource(store: store)], usage: usage, now: { Fixture.now })
         engine.reload()

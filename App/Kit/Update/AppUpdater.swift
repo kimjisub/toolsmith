@@ -202,12 +202,7 @@ public struct AppUpdater: Sendable {
         }
         let apps = (try? FileManager.default.contentsOfDirectory(at: mount, includingPropertiesForKeys: nil)) ?? []
         guard let app = apps.first(where: { $0.pathExtension == "app" && Bundle(url: $0)?.bundleIdentifier == bundleID }) else { throw AppUpdateError.missingApp }
-        try verifySignature(of: app)
-        // The app must be the build the release announced, not an older one under a newer label.
-        if let release, let info = Bundle(url: app)?.infoDictionary {
-            guard info["CFBundleShortVersionString"] as? String == release.version,
-                  (info["CFBundleVersion"] as? String).flatMap(Int.init) == release.build else { throw AppUpdateError.checksumMismatch }
-        }
+        try verify(app, bundleID: bundleID, release: release)
         try? FileManager.default.removeItem(at: staging)
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
         let copy = staging.appendingPathComponent(app.lastPathComponent)
@@ -215,8 +210,21 @@ public struct AppUpdater: Sendable {
         return copy
     }
 
-    /// The signature seals every file, it is this team's Developer ID, and Apple notarized it.
-    static func verifySignature(of app: URL) throws {
+    /// Whether `app` may be installed: its signature seals every file, it is `bundleID` signed with
+    /// this team's Developer ID, Apple notarized it, and, given a release, it is the build the release
+    /// announced rather than an older one under a newer label.
+    public static func verify(_ app: URL, bundleID: String, release: AppRelease?) throws {
+        try verifySignature(of: app, bundleID: bundleID)
+        guard let release else { return }
+        // Read from disk after the signature check, which covers Info.plist; `Bundle` caches by path.
+        let plist = app.appendingPathComponent("Contents/Info.plist")
+        guard let data = try? Data(contentsOf: plist),
+              let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              info["CFBundleShortVersionString"] as? String == release.version,
+              (info["CFBundleVersion"] as? String).flatMap(Int.init) == release.build else { throw AppUpdateError.checksumMismatch }
+    }
+
+    static func verifySignature(of app: URL, bundleID: String) throws {
         do {
             try run("/usr/bin/codesign", ["--verify", "--deep", "--strict", app.path])
         } catch {
@@ -224,8 +232,7 @@ public struct AppUpdater: Sendable {
         }
         // codesign checks the requirement itself; its printed details include the app's path, which
         // the app's own folder name could forge.
-        let requirement = "=anchor apple generic and certificate leaf[subject.OU] = \"\(teamID)\""
-            + " and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists"
+        let requirement = "=" + CodeSigning.developerID(identifier: bundleID, team: teamID)
         do {
             try run("/usr/bin/codesign", ["--verify", "--deep", "--strict", "-R", requirement, app.path])
         } catch {

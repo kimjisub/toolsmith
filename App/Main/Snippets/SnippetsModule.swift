@@ -25,7 +25,7 @@ import ToolsmithKit
                 .appendingPathComponent("\(AppIdentity.compactName)-demo-\(UUID().uuidString)", isDirectory: true).appendingPathComponent("snippets.json")
         }
         #endif
-        store = SnippetStore(fileURL: file)
+        store = SnippetStore(fileURL: file, cipher: SealingKey.load(SealingKey.snippets).map { ClipCipher(key: $0, purpose: "snippets") })
         source = SnippetCommandSource(store: store)
         wire()
     }

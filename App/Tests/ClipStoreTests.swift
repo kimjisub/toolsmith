@@ -1,14 +1,17 @@
+import CryptoKit
+import SQLite3
 import XCTest
 @testable import ToolsmithKit
 
 final class ClipStoreTests: XCTestCase {
     var dir: URL!
     var store: ClipStore!
+    let key = ClipCipher.newKey()
     let t0 = Date(timeIntervalSince1970: 1_800_000_000)
 
     override func setUpWithError() throws {
         dir = tempFile("clipboard")
-        store = try ClipStore(directory: dir)
+        store = try ClipStore(directory: dir, cipher: ClipCipher(key: key))
     }
 
     private func text(_ string: String, from app: String? = "Slack") -> ClipDraft {
@@ -88,7 +91,7 @@ final class ClipStoreTests: XCTestCase {
     func testImageBlobSurvivesDeleteUntilSweepAndComesBackOnRestore() throws {
         let item = try store.record(image([9, 9, 9, 9]), at: t0)
         let url = try XCTUnwrap(store.blobURL(for: item))
-        XCTAssertEqual(try Data(contentsOf: url), Data([9, 9, 9, 9]))
+        XCTAssertEqual(store.blob(for: item), Data([9, 9, 9, 9]))
         let removed = try XCTUnwrap(store.delete(item.id))
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))     // kept for undo
         store.restore(removed)
@@ -130,7 +133,7 @@ final class ClipStoreTests: XCTestCase {
     func testPersistsAcrossReopen() throws {
         try store.record(text("남아야 함"), at: t0)
         store = nil
-        XCTAssertEqual(try ClipStore(directory: dir).items(query: "", kind: nil, pinnedOnly: false, limit: 10, offset: 0).map(\.text), ["남아야 함"])
+        XCTAssertEqual(try ClipStore(directory: dir, cipher: ClipCipher(key: key)).items(query: "", kind: nil, pinnedOnly: false, limit: 10, offset: 0).map(\.text), ["남아야 함"])
     }
 
     func testPaging() throws {
@@ -155,7 +158,7 @@ final class ClipStoreTests: XCTestCase {
         let rich = ClipDraft(kind: .text, text: "굵은 글", data: Data([1, 2, 3, 4, 5, 6]), fileURLs: [], sourceBundleID: nil, sourceName: nil, width: nil, height: nil)
         let item = try store.record(rich, at: t0)
         XCTAssertEqual(item.bytes, 10)
-        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(store.blobURL(for: item))), Data([1, 2, 3, 4, 5, 6]))
+        XCTAssertEqual(store.blob(for: item), Data([1, 2, 3, 4, 5, 6]))
         XCTAssertEqual(try store.record(text("굵은 글"), at: t0.addingTimeInterval(1)).id, item.id)
     }
 
@@ -165,6 +168,86 @@ final class ClipStoreTests: XCTestCase {
         let item = try store.record(draft, at: t0)
         XCTAssertEqual(item.fileURLs, ["/Users/x/통화 가능 시간.xlsx", "/Users/x/b.pdf"])
         XCTAssertEqual(all("통화").count, 1)
+    }
+
+    // MARK: Sealed on disk
+
+    /// Every byte the store keeps in its folder (database, write-ahead log, stored files).
+    private func bytesOnDisk() throws -> Data {
+        let files = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
+        return try files.filter { !$0.hasDirectoryPath }.reduce(into: Data()) { $0 += try Data(contentsOf: $1) }
+    }
+
+    private func raw(_ sql: String) {
+        var db: OpaquePointer?
+        sqlite3_open(dir.appendingPathComponent("clipboard.sqlite").path, &db)
+        sqlite3_exec(db, sql, nil, nil, nil)
+        sqlite3_close(db)
+    }
+
+    func testNothingCopiedIsReadableOnDisk() throws {
+        let image = Data((0..<64).map { UInt8($0 * 3 % 251) })
+        try store.record(text("otp 482913 for bank", from: "Messages"), at: t0)
+        try store.record(ClipDraft(kind: .image, text: nil, data: image, fileURLs: [], sourceBundleID: "com.test.Preview", sourceName: "Preview", width: 8, height: 8), at: t0)
+        try store.record(ClipDraft(kind: .file, text: nil, data: nil, fileURLs: ["/Users/x/secret-plan.key"], sourceBundleID: "com.apple.finder", sourceName: "Finder", width: nil, height: nil), at: t0)
+        let disk = try bytesOnDisk()
+        for plain in ["482913", "Messages", "secret-plan", "com.apple.finder"] {
+            XCTAssertNil(disk.range(of: Data(plain.utf8)), plain)
+        }
+        XCTAssertNil(disk.range(of: image))
+        // The entry's name is keyed: a plain hash would let anyone confirm a guessed code.
+        let item = try XCTUnwrap(all("482913").first)
+        let plainHash = SHA256.hash(data: Data("text".utf8) + [0] + Data("otp 482913 for bank".utf8)).map { String(format: "%02x", $0) }.joined()
+        XCTAssertNotEqual(item.hash, plainHash)
+        XCTAssertEqual(item.sourceName, "Messages")
+    }
+
+    func testPlainHistoryIsSealedWhenOpened() throws {
+        store = nil
+        dir = tempFile("clipboard-plain")
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("blobs"), withIntermediateDirectories: true)
+        let picture = Data((0..<32).map { UInt8(200 - $0) })
+        try picture.write(to: dir.appendingPathComponent("blobs/old.bin"))
+        raw("""
+            CREATE TABLE items(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, text TEXT, search TEXT NOT NULL, files TEXT, blob TEXT,
+                bytes INTEGER NOT NULL, width INTEGER, height INTEGER, source_id TEXT, source_name TEXT,
+                copied_at REAL NOT NULL, pinned INTEGER NOT NULL DEFAULT 0, hash TEXT NOT NULL UNIQUE);
+            INSERT INTO items(kind, text, search, bytes, source_id, source_name, copied_at, pinned, hash)
+                VALUES('text', 'token ghp_plain123', 'token ghp_plain123', 18, 'com.apple.Terminal', 'Terminal', 1800000000, 1, 'a');
+            INSERT INTO items(kind, search, blob, bytes, width, height, copied_at, hash)
+                VALUES('image', '', 'old.bin', 32, 4, 2, 1800000001, 'b');
+            INSERT INTO items(kind, search, blob, bytes, copied_at, hash) VALUES('image', '', 'missing.bin', 9, 1800000002, 'c');
+            """)
+        store = try ClipStore(directory: dir, cipher: ClipCipher(key: key))
+        XCTAssertEqual(all().map(\.kind), [.image, .text])                   // the image whose file was gone is dropped
+        XCTAssertEqual(all("ghp_plain").first?.pinned, true)
+        XCTAssertEqual(all("TERMINAL").first?.sourceBundleID, "com.apple.Terminal")
+        XCTAssertEqual(store.blob(for: try XCTUnwrap(all(kind: .image).first)), picture)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("blobs/old.bin").path))
+        let disk = try bytesOnDisk()
+        XCTAssertNil(disk.range(of: Data("ghp_plain123".utf8)))
+        XCTAssertNil(disk.range(of: picture))
+        // Opening again does not seal twice.
+        store = try ClipStore(directory: dir, cipher: ClipCipher(key: key))
+        XCTAssertEqual(all("ghp").count, 1)
+    }
+
+    func testHistoryUnderAnotherKeyStartsOver() throws {
+        try store.record(text("이전 키로 저장"), at: t0)
+        store = try ClipStore(directory: dir, cipher: ClipCipher(key: ClipCipher.newKey()))
+        XCTAssertEqual(all().count, 0)
+        try store.record(text("새 키"), at: t0)
+        XCTAssertEqual(all().map(\.text), ["새 키"])
+    }
+
+    func testAlteredEntryIsNotShown() throws {
+        try store.record(text("진짜 명령"), at: t0)
+        try store.record(text("다른 것"), at: t0.addingTimeInterval(1))
+        store = nil
+        // Another program swaps one entry's sealed text for another's: it no longer opens.
+        raw("UPDATE items SET text = (SELECT text FROM items WHERE id = 2) WHERE id = 1")
+        store = try ClipStore(directory: dir, cipher: ClipCipher(key: key))
+        XCTAssertEqual(all().map(\.text), ["다른 것"])
     }
 }
 

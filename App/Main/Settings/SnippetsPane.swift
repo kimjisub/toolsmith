@@ -26,7 +26,9 @@ struct SnippetsPane: View {
             if store.loadFailed {
                 Notice(text: String(localized: "The saved snippets file couldn’t be read, so the list opened empty. The original file was kept in the same folder as snippets.broken.json."))
             }
-            if snippets.isEmpty, !isDraft {
+            if store.isLocked {
+                Notice(text: String(localized: "The keychain couldn’t be read, so your snippets can’t be opened or changed. Unlock the keychain, then quit and reopen \(AppIdentity.name)."))
+            } else if snippets.isEmpty, !isDraft {
                 emptyState
             } else {
                 HStack(alignment: .top, spacing: Space.l) {
