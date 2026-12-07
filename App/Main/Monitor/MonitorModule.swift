@@ -115,15 +115,28 @@ enum MonitorMenuBar {
 
     static let barCount = MenuBarRenderer.barCount
 
+    /// The battery's graph: green while charging, blue while holding, orange while going down, an
+    /// exclamation mark when low, and the level beside it.
+    static func batteryPieces(_ battery: BatteryInfo, power: PowerBreakdown) -> [MenuBarPiece] {
+        let color: NSColor
+        switch battery.flow(power: power) {
+        case .charging: color = MenuBarRenderer.green
+        case .holding: color = MenuBarRenderer.blue
+        case .discharging: color = MenuBarRenderer.orange
+        }
+        return [.label("BAT"), .level(battery.level / 100, color, alert: battery.isLow(power: power)), .text(MonitorText.percent(battery.level))]
+    }
+
     @MainActor static func glyph(_ reading: Reading, style: MenuBarStyle, monitor: MonitorModel) -> MenuBarGlyph? {
         let s = monitor.snapshot
         /// A gap (the app was not running) is an empty bar.
         func recent(_ history: History) -> [Double] { history.values.suffix(barCount).map { $0 ?? 0 } }
-        /// `floor` (bytes a second) is the least a full bar stands for, so idle chatter stays low.
-        func scaled(_ a: [Double], _ b: [Double], floor: Double) -> ([Double], [Double]) {
-            // One scale for both directions, so a busy one and an idle one look like that.
-            let top = max((a + b).max() ?? 1, floor)
-            return (a.map { $0 / top }, b.map { $0 / top })
+        /// Each direction on its own scale, so a quiet upload still shows
+        /// next to a busy download. `floor` (bytes a second) is the least a full bar stands for, so
+        /// idle chatter stays low.
+        func scaled(_ values: [Double], floor: Double) -> [Double] {
+            let top = max(values.max() ?? 1, floor)
+            return values.map { $0 / top }
         }
         /// The value pieces, with the item's symbol in front for `.iconAndValue`.
         func value(_ pieces: [MenuBarPiece], spoken: String) -> MenuBarGlyph {
@@ -142,18 +155,18 @@ enum MonitorMenuBar {
         case .disk:
             let spoken = String(localized: "Disk read \(MonitorText.rate(s.diskReadRate)), write \(MonitorText.rate(s.diskWriteRate))")
             guard style == .graph else { return value([.stack(MonitorText.rate(s.diskReadRate), MonitorText.rate(s.diskWriteRate))], spoken: spoken) }
-            let (r, w) = scaled(recent(monitor.diskReadHistory), recent(monitor.diskWriteHistory), floor: 1_048_576)
-            return MenuBarGlyph(pieces: [.label("SSD"), .mirror(above: r, below: w, aboveColor: MenuBarRenderer.blue, belowColor: MenuBarRenderer.red)], spoken: spoken)
+            let written = scaled(recent(monitor.diskWriteHistory), floor: 1_048_576), read = scaled(recent(monitor.diskReadHistory), floor: 1_048_576)
+            return MenuBarGlyph(pieces: [.label("SSD"), .mirror(above: written, below: read, aboveColor: MenuBarRenderer.pink, belowColor: MenuBarRenderer.blue)], spoken: spoken)
         case .network:
             let spoken = String(localized: "Upload \(MonitorText.rate(s.uploadRate)), download \(MonitorText.rate(s.downloadRate))")
             guard style == .graph else { return value([.stack("↑" + MonitorText.rate(s.uploadRate), "↓" + MonitorText.rate(s.downloadRate))], spoken: spoken) }
-            let (u, d) = scaled(recent(monitor.uploadHistory), recent(monitor.downloadHistory), floor: 262_144)
-            return MenuBarGlyph(pieces: [.label("NET"), .mirror(above: u, below: d, aboveColor: MenuBarRenderer.red, belowColor: MenuBarRenderer.blue)], spoken: spoken)
+            let up = scaled(recent(monitor.uploadHistory), floor: 262_144), down = scaled(recent(monitor.downloadHistory), floor: 262_144)
+            return MenuBarGlyph(pieces: [.label("NET"), .mirror(above: up, below: down, aboveColor: MenuBarRenderer.pink, belowColor: MenuBarRenderer.blue)], spoken: spoken)
         case .battery:
             guard let battery = s.battery else { return nil }
             let spoken = String(localized: "Battery \(MonitorText.percent(battery.level))")
             guard style == .graph else { return value([.text(MonitorText.percent(battery.level))], spoken: spoken) }
-            return MenuBarGlyph(pieces: [.label("BAT"), .level(battery.level / 100, battery.level < 20 ? MenuBarRenderer.red : MenuBarRenderer.green)], spoken: spoken)
+            return MenuBarGlyph(pieces: batteryPieces(battery, power: s.power), spoken: spoken)
         case .readout:
             guard let temperature = s.temperatures.cpu else { return nil }
             let watts = s.power.system.map { MonitorText.whole($0) + "W" }

@@ -32,9 +32,9 @@ enum MenuBarPiece {
     case label(String)
     /// Stacked bars: lower part and upper part of each value (0…1).
     case bars(lower: [Double], upper: [Double])
-    /// A narrow box filled from the bottom (0…1).
-    case level(Double, NSColor)
-    /// Bars above a middle line and below it, on one scale (0…1).
+    /// A narrow box filled from the bottom (0…1), with an exclamation mark over it when `alert`.
+    case level(Double, NSColor, alert: Bool = false)
+    /// Bars above a middle line and below it (0…1).
     case mirror(above: [Double], below: [Double], aboveColor: NSColor, belowColor: NSColor)
     /// Two short lines, one over the other.
     case stack(String, String)
