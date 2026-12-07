@@ -19,7 +19,8 @@ enum MenuBarRenderer {
     /// Graphs and narrow boxes.
     private static let graphWidth: CGFloat = 20
     private static let levelWidth: CGFloat = 9
-    private static let boxHeight: CGFloat = 17
+    /// Boxes fill the status item from top to bottom.
+    private static let boxHeight: CGFloat = height
     private static let font = NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .medium)
     private static let labelFont = NSFont.systemFont(ofSize: 6.4, weight: .medium)
     private static let labelLine: CGFloat = 6
@@ -158,7 +159,7 @@ enum MenuBarRenderer {
     private static func clamp(_ value: Double) -> CGFloat { value.isFinite ? CGFloat(min(max(value, 0), 1)) : 0 }
 
     /// The frame's outer corner radius and line width.
-    private static let frameRadius: CGFloat = 4
+    private static let frameRadius: CGFloat = 2.5
     private static let frameLine: CGFloat = 1
 
     /// A thin rounded frame in the menu bar's text color, then `content` drawn inside it, `gap`
