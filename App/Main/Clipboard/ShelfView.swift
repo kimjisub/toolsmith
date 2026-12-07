@@ -16,6 +16,8 @@ struct ShelfView: View {
     let store: ClipStore
     var onCommand: (QueryCommand) -> Void
     var onPick: (Int64) -> Void
+    /// Edit an image entry.
+    var onEdit: (Int64) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     static let cardSize = CGSize(width: 232, height: 186)
@@ -88,6 +90,11 @@ struct ShelfView: View {
                             .onAppear { model.appeared(item.id) }
                             .onTapGesture(count: 2) { onPick(item.id) }
                             .onTapGesture { model.select(item.id) }
+                            .contextMenu {
+                                if item.kind == .image {
+                                    Button("Edit") { onEdit(item.id) }
+                                }
+                            }
                     }
                 }
                 .padding(.horizontal, Space.l)
@@ -125,6 +132,9 @@ struct ShelfView: View {
             }
             Spacer()
             KeyCap(label: "⇥"); Text("Kind")
+            if model.selected?.kind == .image {
+                KeyCap(label: "⌘").padding(.leading, Space.m); KeyCap(label: "E"); Text("Edit")
+            }
             KeyCap(label: "⌘").padding(.leading, Space.m); KeyCap(label: "P"); Text("Pin")
             KeyCap(label: "⌘").padding(.leading, Space.m); KeyCap(label: "⌫"); Text("Delete")
             KeyCap(label: "esc").padding(.leading, Space.m); Text("Close")

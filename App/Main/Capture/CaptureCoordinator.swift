@@ -1,10 +1,9 @@
 import AppKit
 import ToolsmithKit
 
-/// Runs the capture features: pick, shoot, then offer the result.
+/// Runs the capture features: pick, shoot, then put the result on the clipboard or in the save folder.
 @MainActor final class CaptureCoordinator {
     private let overlay = SelectionOverlay()
-    let cards = QuickCardPanel()
     private let sampler = NSColorSampler()
     private let recorder = ScreenRecorder()
     private let scroller = ScrollCapturer()
@@ -15,18 +14,8 @@ import ToolsmithKit
     var notify: (String) -> Void = { _ in }
     /// Called when the screen recording permission is missing.
     var onNeedsPermission: () -> Void = {}
-    /// Opens the annotation editor for a capture.
-    var onEdit: (CapturedImage, NSScreen?) -> Void = { _, _ in }
 
     init() {
-        cards.onCopy = { [weak self] card in
-            Self.copy(card.capture)
-            self?.notify(String(localized: "Image copied."))
-        }
-        cards.onSave = { [weak self] card in self?.save(card.capture) }
-        cards.onPin = { card in PinWindow.show(card.capture) }
-        cards.onText = { [weak self] card in self?.copyText(of: card.capture) }
-        cards.onEdit = { [weak self] card, screen in self?.onEdit(card.capture, screen) }
         recordingHUD.onStop = { [weak self] in self?.stopRecording() }
         // macOS ended the recording (its own stop control, a display unplugged): finish it as if the user had.
         recorder.onSystemStop = { [weak self] in self?.stopRecording() }
@@ -261,12 +250,15 @@ import ToolsmithKit
         }
     }
 
-    /// A new capture: to the clipboard (if the setting says so) and onto a preview card.
+    /// A new capture: to the clipboard and to the save folder, as the settings say.
+    /// The clipboard history keeps it for pasting again or editing (⌘E there).
     private func deliver(_ image: CapturedImage) async {
         // Encoding a full-screen or scrolling capture takes a moment; keep it off the main thread and do it once.
         let png = await Task.detached(priority: .userInitiated) { image.pngData }.value
-        if settings().captureCopiesToClipboard, let png { Self.copy(png: png) }
-        cards.add(image, png: png)
+        let settings = settings()
+        let saved = settings.captureSavesAutomatically ? Self.save(png: png, settings: settings, announce: false, notify: notify) : nil
+        // A capture that was not saved (not asked, or it failed) always goes to the clipboard, so none is lost.
+        if let png, settings.captureCopiesToClipboard || saved == nil { Self.copy(png: png) }
     }
 
     static func copy(_ capture: CapturedImage) {
@@ -282,9 +274,10 @@ import ToolsmithKit
     }
 
     /// Saves to the capture folder. Returns where it went, or nil (after telling the user why).
-    @discardableResult func save(_ capture: CapturedImage) -> URL? {
-        let folder = Self.folder(settings())
-        guard let data = capture.pngData else {
+    /// `announce` says where it went; a failure is always said.
+    @discardableResult static func save(png data: Data?, settings: Settings, announce: Bool, notify: (String) -> Void) -> URL? {
+        let folder = folder(settings)
+        guard let data else {
             notify(String(localized: "Couldn’t save the image."))
             return nil
         }
@@ -292,7 +285,7 @@ import ToolsmithKit
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let url = CaptureFileName.uniqueURL(in: folder, name: CaptureFileName.name(date: Date(), ext: "png"))
             try data.write(to: url, options: .atomic)
-            notify(String(localized: "Saved to \(folder.lastPathComponent)."))
+            if announce { notify(String(localized: "Saved to \(folder.lastPathComponent).")) }
             return url
         } catch {
             notify(String(localized: "Couldn’t save: \(error.localizedDescription)"))

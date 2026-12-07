@@ -30,7 +30,7 @@ The app speaks English and Korean. It follows your Mac's language, or choose one
 Every feature is a module you can turn off in Settings → Features.
 
 - **Launcher.** Press <kbd>⌥</kbd> <kbd>Space</kbd> anywhere for a dark glass prompt. Open apps, run any action by name (Korean initial-consonant search works), press <kbd>⌘</kbd> + a number to run a row. Every shortcut can be reassigned.
-- **Clipboard history.** <kbd>⌥</kbd> <kbd>V</kbd> opens everything you copied: text, links, images and files, with previews. Search, pin, paste into the app you were in. Passwords, apps you exclude and copies from your iPhone are never recorded. History stays on your Mac until you clear it or choose a period.
+- **Clipboard history.** <kbd>⌥</kbd> <kbd>V</kbd> opens everything you copied: text, links, images and files, with previews. Search, pin, paste into the app you were in, or add arrows, boxes and text to an image (<kbd>⌘</kbd> <kbd>E</kbd>). Passwords, apps you exclude and copies from your iPhone are never recorded. History stays on your Mac until you clear it or choose a period.
 <p align="center">
   <img src="docs/images/en/launcher.png" width="560" alt="The launcher finding window layouts">
 </p>

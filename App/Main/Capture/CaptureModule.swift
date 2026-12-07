@@ -18,7 +18,7 @@ import ToolsmithKit
 
     init(host: ModuleHost) {
         self.host = host
-        // Leftovers of earlier runs: capture previews and unfinished recordings.
+        // Leftovers of earlier runs: unfinished recordings, and capture previews from versions that showed them.
         for name in ["captures", "recordings"] {
             try? FileManager.default.removeItem(at: FileManager.default.temporaryDirectory.appendingPathComponent("\(AppIdentity.bundleID).\(name)", isDirectory: true))
         }
@@ -26,14 +26,6 @@ import ToolsmithKit
         coordinator.settings = { [weak host] in host?.settings.settings ?? Settings() }
         coordinator.notify = { [weak host] text in host?.notify(text) }
         coordinator.onNeedsPermission = { [weak host] in host?.openSettings(.capture) }
-        coordinator.onEdit = { [weak self, weak host] image, screen in
-            AnnotationEditorWindow.show(image, on: screen,
-                onCopy: { result in
-                    CaptureCoordinator.copy(result)
-                    host?.notify(String(localized: "Annotated image copied."))
-                },
-                onSave: { result in self?.coordinator.save(result) })
-        }
     }
 
     var commandSources: [CommandSource] { [source] }

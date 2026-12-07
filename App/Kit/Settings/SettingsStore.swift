@@ -24,8 +24,11 @@ public struct Settings: Codable, Equatable {
     public var aiModel: String = AIRequest.defaultModel
     /// Where captures are saved. nil means the Desktop.
     public var captureFolder: String?
-    /// Whether a new capture also goes to the clipboard.
+    /// Whether a new capture also goes to the clipboard. Only honored while captures are saved
+    /// automatically (`capturesToClipboard`): otherwise the clipboard is the only place a capture goes.
     public var captureCopiesToClipboard: Bool = true
+    /// Whether every capture is saved to `captureFolder` as soon as it is taken.
+    public var captureSavesAutomatically: Bool = false
     public var colorFormat: ColorFormat = .hex
     /// Whether a screen recording includes the Mac's own sound, and the microphone.
     public var recordSystemAudio: Bool = false
@@ -64,6 +67,7 @@ public struct Settings: Codable, Equatable {
         aiModel = model.isEmpty ? AIRequest.defaultModel : model
         captureFolder = try container.decodeIfPresent(String.self, forKey: .captureFolder)
         captureCopiesToClipboard = try container.decodeIfPresent(Bool.self, forKey: .captureCopiesToClipboard) ?? true
+        captureSavesAutomatically = try container.decodeIfPresent(Bool.self, forKey: .captureSavesAutomatically) ?? false
         colorFormat = (try? container.decodeIfPresent(ColorFormat.self, forKey: .colorFormat)) ?? .hex
         recordSystemAudio = try container.decodeIfPresent(Bool.self, forKey: .recordSystemAudio) ?? false
         recordMicrophone = try container.decodeIfPresent(Bool.self, forKey: .recordMicrophone) ?? false
@@ -88,6 +92,9 @@ public struct Settings: Codable, Equatable {
         }
         schemaVersion = Settings.currentSchema
     }
+
+    /// Whether a new capture goes to the clipboard: always, unless it is saved automatically and the user turned copying off.
+    public var capturesToClipboard: Bool { captureCopiesToClipboard || !captureSavesAutomatically }
 }
 
 /// The user's settings, kept as one JSON file.

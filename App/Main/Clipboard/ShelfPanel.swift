@@ -12,6 +12,8 @@ import ToolsmithKit
     private var hideWork: DispatchWorkItem?
     /// Paste this entry into the app in front. `plain` leaves formatting out.
     var onPaste: ((ClipItem, _ plain: Bool) -> Void)?
+    /// Open this image entry in the annotation editor.
+    var onEdit: ((ClipItem) -> Void)?
     /// Asked each time the shelf opens: the reason nothing is being recorded, if any.
     var bannerText: () -> String? = { nil }
 
@@ -34,6 +36,10 @@ import ToolsmithKit
                              onPick: { [weak self] id in
                                  self?.model.select(id)
                                  self?.pasteSelected(plain: false)
+                             },
+                             onEdit: { [weak self] id in
+                                 self?.model.select(id)
+                                 self?.editSelected()
                              })
         let host = NSHostingView(rootView: view.environment(\.locale, .app))
         host.sizingOptions = []
@@ -99,6 +105,13 @@ import ToolsmithKit
         onPaste?(item, plain)
     }
 
+    /// Only images can be edited; for anything else the key does nothing.
+    private func editSelected() {
+        guard let item = model.selected, item.kind == .image else { return }
+        hide()
+        onEdit?(item)
+    }
+
     private func focusField() {
         func find(_ view: NSView) -> NSTextField? {
             if let field = view as? QueryTextField { return field }
@@ -119,6 +132,7 @@ import ToolsmithKit
         }
         switch event.keyCode {
         case 35: model.togglePin(); return true          // ⌘P
+        case 14: editSelected(); return true             // ⌘E
         case 51: model.deleteSelected(); return true     // ⌘⌫
         case 6: model.undoDelete(); return true          // ⌘Z
         case 12, 13, 4, 46: return true                  // ⌘Q, ⌘W, ⌘H, ⌘M were meant for the app behind
