@@ -439,6 +439,26 @@
         }
       }
     },
+    "Black" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검정"
+          }
+        }
+      }
+    },
+    "Blue" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파랑"
+          }
+        }
+      }
+    },
     "Bottom Half" : {
       "localizations" : {
         "ko" : {
@@ -715,6 +735,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "그래픽"
+          }
+        }
+      }
+    },
+    "Green" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초록"
           }
         }
       }
@@ -1109,6 +1139,16 @@
         }
       }
     },
+    "Red" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빨강"
+          }
+        }
+      }
+    },
     "Restore Previous Size" : {
       "localizations" : {
         "ko" : {
@@ -1449,6 +1489,16 @@
         }
       }
     },
+    "Try These" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이런 것부터 해 보세요"
+          }
+        }
+      }
+    },
     "Type a period first in the launcher and ask" : {
       "localizations" : {
         "ko" : {
@@ -1509,12 +1559,32 @@
         }
       }
     },
+    "White" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하양"
+          }
+        }
+      }
+    },
     "Window Snapping" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "화면 나누기"
+          }
+        }
+      }
+    },
+    "Yellow" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노랑"
           }
         }
       }

@@ -28,7 +28,7 @@ import UserNotifications
     /// A verified build waiting for the screen recording to end.
     private var pending: (release: AppRelease, app: URL)?
 
-    /// `isBusy` says when replacing the app would cut something off (a screen recording).
+    /// `isBusy` says when replacing the app would cut something off (a screen recording, annotations not saved yet).
     init(settings: SettingsStore, isBusy: @escaping () -> Bool) {
         self.settings = settings
         self.isBusy = isBusy
@@ -100,7 +100,7 @@ import UserNotifications
     private func installPendingIfFree() {
         guard let pending else { return }
         if isBusy() {
-            record(String(localized: "\(pending.release.version) is ready. It will be installed when the recording ends."))
+            record(String(localized: "\(pending.release.version) is ready. It will be installed once your recording or annotations are finished."))
             DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in self?.installPendingIfFree() }
             return
         }

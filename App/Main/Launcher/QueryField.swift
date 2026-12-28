@@ -5,7 +5,7 @@ enum QueryCommand: Equatable {
     case up, down, submit, cancel
     /// ←, → and Tab, reported only when the field is asked to give them up (`capturesNavigation`).
     case left, right, tab
-    /// ⇧Tab, reported only when Tab is (`capturesTab`).
+    /// ⇧Tab, reported only when Tab is.
     case backTab
     /// ⌫ pressed in an already empty field.
     case deleteEmpty
@@ -114,7 +114,7 @@ struct QueryField: NSViewRepresentable {
             case #selector(NSResponder.insertTab(_:)) where parent.capturesNavigation || parent.capturesTab:
                 parent.onCommand(.tab)
                 return true
-            case #selector(NSResponder.insertBacktab(_:)) where parent.capturesTab:
+            case #selector(NSResponder.insertBacktab(_:)) where parent.capturesNavigation || parent.capturesTab:
                 parent.onCommand(.backTab)
                 return true
             case #selector(NSResponder.deleteBackward(_:)) where textView.string.isEmpty:

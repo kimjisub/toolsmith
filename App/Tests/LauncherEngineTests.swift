@@ -39,6 +39,26 @@ final class LauncherEngineTests: XCTestCase {
         XCTAssertEqual(engine.results(for: "").first?.commandIDs, ["app:slack"])
     }
 
+    func testStartersGoOnceAFewCommandsWereUsed() {
+        let ids = ["window.left-half", "app:gone", "app:slack"]
+        XCTAssertEqual(engine.starters(ids).first?.commandIDs, ["window.left-half", "app:slack"])
+        usage.record("app:slack", at: now)
+        XCTAssertEqual(engine.starters(ids).first?.commandIDs, ["window.left-half"], "not what Recent already shows")
+        usage.record("app:safari", at: now); usage.record("window.left-third", at: now)
+        XCTAssertEqual(engine.starters(ids), [])
+    }
+
+    func testAnUnlistedCommandIsNowhereInTheLauncherButKeepsItsShortcut() {
+        let stop = Command(id: "capture.stop", title: "Stop", subtitle: nil, keywords: [], section: Fixture.apps,
+                           icon: .symbol("stop"), hotkeyID: "capture.stop", isListed: false, run: {})
+        let e = LauncherEngine(sources: [StubSource(list: [stop])], usage: usage, now: { Fixture.now }); e.reload()
+        usage.record("capture.stop", at: now)
+        XCTAssertEqual(e.results(for: "stop"), [])
+        XCTAssertEqual(e.results(for: ""), [])
+        XCTAssertEqual(e.results(for: "", in: Fixture.apps, excluding: [], trailing: []), [])
+        XCTAssertEqual(e.command(hotkeyID: "capture.stop")?.id, "capture.stop")
+    }
+
     func testFindsCommandByHotkeyID() {
         let log = RunLog()
         let settings = Command(id: "util.settings", title: "설정 열기", subtitle: nil, keywords: [], section: Fixture.apps,

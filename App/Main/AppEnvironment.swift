@@ -73,6 +73,7 @@ import ToolsmithKit
         // Before any module starts: a clipboard exclusion removed outside the app must not record a copy first.
         SettingsGuard.watch(settings)?.store(in: &subscriptions)
         seedHotkeys()
+        engine.emptyStateExtra = { [weak self] in MainActor.assumeIsolated { self?.starters() ?? [] } }
         modules.onChange = { [weak self] in self?.modulesChanged() }
         modules.activate()
         modulesChanged()
@@ -107,6 +108,18 @@ import ToolsmithKit
         }
     }
 
+    /// What the launcher suggests to someone new: one command of each running feature that has a
+    /// default shortcut, so the shortcut is seen next to it.
+    private func starters() -> [ResultSection] {
+        let commands = engine.hotkeyCommands(), table = settings.settings.hotkeys
+        return engine.starters(modules.running.compactMap { module in
+            let defaults = module.defaultHotkeys
+            return commands.first { command in
+                command.hotkeyID.map { defaults[$0] != nil && table.combo(for: $0) != nil } ?? false
+            }?.id
+        })
+    }
+
     /// Modules started or stopped: the launcher, the shortcuts and the menu bar follow.
     private func modulesChanged() {
         engine.sources = modules.running.flatMap(\.commandSources) + [util]
@@ -117,7 +130,7 @@ import ToolsmithKit
 
     // MARK: ModuleHost
 
-    func notify(_ text: String) { panel.showNotice(text) }
+    func notify(_ text: String, tone: NoticeTone) { panel.showNotice(UserNotice(text, tone: tone)) }
 
     func commandsChanged() {
         engine.reload()

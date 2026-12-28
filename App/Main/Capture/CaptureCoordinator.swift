@@ -11,7 +11,9 @@ import ToolsmithKit
 
     var settings: () -> Settings = { Settings() }
     /// One line for the user (a result or a reason something failed).
-    var notify: (String) -> Void = { _ in }
+    var notify: (String, NoticeTone) -> Void = { _, _ in }
+    /// A recording started or stopped.
+    var onRecordingChanged: () -> Void = {}
     /// Called when the screen recording permission is missing.
     var onNeedsPermission: () -> Void = {}
 
@@ -35,8 +37,8 @@ import ToolsmithKit
                 try? await Task.sleep(for: .milliseconds(200))
                 do {
                     let image = try await self.scroller.run(area: rect)
-                    await self.deliver(image)
-                    self.notify(String(localized: "Scrolling capture finished. \(Int(image.pointSize.height)) pt tall."))
+                    await self.deliver(image, announce: false)
+                    self.notify(String(localized: "Scrolling capture finished. \(Int(image.pointSize.height)) pt tall."), .done)
                 } catch {
                     self.report(error)
                 }
@@ -49,6 +51,7 @@ import ToolsmithKit
     var isRecording: Bool { recorder.isRecording }
     /// The recording has stopped but its file is still being finished or converted.
     private(set) var isFinishingRecording = false
+    var canStopRecording: Bool { isRecording && !isFinishingRecording }
 
     /// Drag out an area and record it. Running it again while recording stops.
     func recordArea(_ format: RecordingFormat) {
@@ -75,6 +78,7 @@ import ToolsmithKit
                 try await self.recorder.start(selection: selection, format: format,
                                               systemAudio: settings.recordSystemAudio, microphone: settings.recordMicrophone)
                 self.recordingHUD.show(area: self.recorder.area, startedAt: self.recorder.startedAt ?? Date(), isGIF: format == .gif)
+                self.onRecordingChanged()
             } catch {
                 self.report(error)
             }
@@ -83,14 +87,18 @@ import ToolsmithKit
 
     func stopRecording() {
         guard recorder.isRecording else {
-            notify(String(localized: "Not recording."))
+            notify(String(localized: "Not recording."), .info)
             return
         }
         let format = recorder.format
         recordingHUD.hide()
         isFinishingRecording = true
+        onRecordingChanged()
         Task {
-            defer { self.isFinishingRecording = false }
+            defer {
+                self.isFinishingRecording = false
+                self.onRecordingChanged()
+            }
             let movie: URL
             do {
                 movie = try await self.recorder.stop()
@@ -103,13 +111,13 @@ import ToolsmithKit
                 let ext = format == .gif ? "gif" : "mp4"
                 let destination = CaptureFileName.uniqueURL(in: folder, name: CaptureFileName.name(date: Date(), ext: ext))
                 if format == .gif {
-                    self.notify(String(localized: "Converting to GIF…"))
+                    self.notify(String(localized: "Converting to GIF…"), .working)
                     try await ScreenRecorder.makeGIF(from: movie, to: destination)
                     try? FileManager.default.removeItem(at: movie)
                 } else {
                     try FileManager.default.moveItem(at: movie, to: destination)
                 }
-                self.finishRecording(at: destination, note: String(localized: "Saved to \(folder.lastPathComponent) and copied the file"))
+                self.finishRecording(at: destination, note: String(localized: "Saved to \(Self.name(of: folder)) and copied the file"), tone: .done)
             } catch {
                 self.rescue(movie, after: error)
             }
@@ -117,10 +125,10 @@ import ToolsmithKit
     }
 
     /// The file itself goes to the clipboard, so ⌘V drops it into a chat or a mail.
-    private func finishRecording(at file: URL, note: String) {
+    private func finishRecording(at file: URL, note: String, tone: NoticeTone) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.writeObjects([file as NSURL])
-        notify("\(note): \(file.lastPathComponent)")
+        notify("\(note): \(file.lastPathComponent)", tone)
     }
 
     /// The recording exists but could not be converted or moved to its folder. The temporary
@@ -131,7 +139,7 @@ import ToolsmithKit
         let destination = CaptureFileName.uniqueURL(in: desktop, name: CaptureFileName.name(date: Date(), ext: "mp4"))
         do {
             try FileManager.default.moveItem(at: movie, to: destination)
-            finishRecording(at: destination, note: String(localized: "Couldn’t save in the chosen format or folder, so the video was saved to the Desktop"))
+            finishRecording(at: destination, note: String(localized: "Couldn’t save in the chosen format or folder, so the video was saved to the Desktop"), tone: .problem)
         } catch {
             report(error)
         }
@@ -185,7 +193,7 @@ import ToolsmithKit
         let text = settings().colorFormat.text(rgb)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-        notify(String(localized: "Copied \(text)."))
+        notify(String(localized: "Copied \(text)."), .done)
     }
 
     /// Drag out a rectangle to read its size; the size is copied.
@@ -195,7 +203,7 @@ import ToolsmithKit
             let text = CaptureGeometry.sizeLabel(rect.size)
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(text, forType: .string)
-            self.notify(String(localized: "Copied \(text) (points)."))
+            self.notify(String(localized: "Copied \(text) (points)."), .done)
         }
     }
 
@@ -204,7 +212,7 @@ import ToolsmithKit
     private func checkPermission() -> Bool {
         if ScreenCapturePermission.isGranted { return true }
         ScreenCapturePermission.request()
-        notify(CaptureError.noPermission.message)
+        notify(CaptureError.noPermission.message, .problem)
         onNeedsPermission()
         return false
     }
@@ -233,7 +241,7 @@ import ToolsmithKit
     }
 
     private func report(_ error: Error) {
-        notify((error as? CaptureError)?.message ?? String(localized: "Couldn’t capture the screen: \(error.localizedDescription)"))
+        notify((error as? CaptureError)?.message ?? String(localized: "Couldn’t capture the screen: \(error.localizedDescription)"), .problem)
         if case CaptureError.noPermission = error { onNeedsPermission() }
     }
 
@@ -241,24 +249,32 @@ import ToolsmithKit
         Task {
             let text = await TextRecognizer.recognize(capture.image).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else {
-                self.notify(String(localized: "No text found."))
+                self.notify(String(localized: "No text found."), .info)
                 return
             }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(text, forType: .string)
-            self.notify(String(localized: "Copied \(text.count) characters of text."))
+            self.notify(String(localized: "Copied \(text.count) characters of text."), .done)
         }
     }
 
     /// A new capture: to the clipboard and to the save folder, as the settings say.
-    /// The clipboard history keeps it for pasting again or editing (⌘E there).
-    private func deliver(_ image: CapturedImage) async {
+    /// The clipboard history keeps it for pasting again or editing (⌘E there). `announce` says where it went.
+    private func deliver(_ image: CapturedImage, announce: Bool = true) async {
         // Encoding a full-screen or scrolling capture takes a moment; keep it off the main thread and do it once.
         let png = await Task.detached(priority: .userInitiated) { image.pngData }.value
         let settings = settings()
         let saved = settings.captureSavesAutomatically ? Self.save(png: png, settings: settings, announce: false, notify: notify) : nil
         // A capture that was not saved (not asked, or it failed) always goes to the clipboard, so none is lost.
-        if let png, settings.captureCopiesToClipboard || saved == nil { Self.copy(png: png) }
+        let copies = settings.captureCopiesToClipboard || saved == nil
+        if let png, copies { Self.copy(png: png) }
+        guard announce else { return }
+        if let folder = saved?.deletingLastPathComponent() {
+            notify(copies ? String(localized: "Saved to \(Self.name(of: folder)) and copied.") : String(localized: "Saved to \(Self.name(of: folder))."), .done)
+        } else if !settings.captureSavesAutomatically {
+            // A save that failed has said so already.
+            if png == nil { notify(String(localized: "Couldn’t save the image."), .problem) } else { notify(String(localized: "Copied to the clipboard."), .done) }
+        }
     }
 
     static func copy(_ capture: CapturedImage) {
@@ -275,23 +291,26 @@ import ToolsmithKit
 
     /// Saves to the capture folder. Returns where it went, or nil (after telling the user why).
     /// `announce` says where it went; a failure is always said.
-    @discardableResult static func save(png data: Data?, settings: Settings, announce: Bool, notify: (String) -> Void) -> URL? {
+    @discardableResult static func save(png data: Data?, settings: Settings, announce: Bool, notify: (String, NoticeTone) -> Void) -> URL? {
         let folder = folder(settings)
         guard let data else {
-            notify(String(localized: "Couldn’t save the image."))
+            notify(String(localized: "Couldn’t save the image."), .problem)
             return nil
         }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let url = CaptureFileName.uniqueURL(in: folder, name: CaptureFileName.name(date: Date(), ext: "png"))
             try data.write(to: url, options: .atomic)
-            if announce { notify(String(localized: "Saved to \(folder.lastPathComponent).")) }
+            if announce { notify(String(localized: "Saved to \(name(of: folder))."), .done) }
             return url
         } catch {
-            notify(String(localized: "Couldn’t save: \(error.localizedDescription)"))
+            notify(String(localized: "Couldn’t save: \(error.localizedDescription)"), .problem)
             return nil
         }
     }
+
+    /// A folder's name as Finder shows it ("Desktop" in the Mac's language).
+    static func name(of folder: URL) -> String { FileManager.default.displayName(atPath: folder.path) }
 
     static func folder(_ settings: Settings) -> URL {
         if let path = settings.captureFolder, !path.isEmpty { return URL(fileURLWithPath: path) }
@@ -303,6 +322,7 @@ import ToolsmithKit
 @MainActor final class CaptureCommandSource: CommandSource {
     static let section = CommandSection(id: "capture", title: String(localized: "Capture"), order: 3)
     static let stopID = "capture.record.stop"
+    static let recordingSection = CommandSection(id: "capture-recording", title: String(localized: "Recording Now"), order: 0)
     static let defaultHotkeys: [String: KeyCombo] = [
         "capture.area": KeyCombo(keyCode: 21, modifiers: [.option, .shift]),     // ⌥⇧4
         "capture.screen": KeyCombo(keyCode: 20, modifiers: [.option, .shift]),   // ⌥⇧3
@@ -311,12 +331,20 @@ import ToolsmithKit
 
     init(coordinator: CaptureCoordinator) { self.coordinator = coordinator }
 
+    /// While something is being recorded, the empty launcher offers to stop it.
+    nonisolated func emptyStateSections() -> [ResultSection] {
+        MainActor.assumeIsolated {
+            coordinator.canStopRecording ? [ResultSection(section: Self.recordingSection, commandIDs: [Self.stopID])] : []
+        }
+    }
+
     nonisolated func commands() -> [Command] {
         MainActor.assumeIsolated {
             let coordinator = self.coordinator
             @MainActor func command(_ id: String, _ title: LocalizedStringResource, _ symbol: String, keywords: [String], _ run: @escaping @MainActor () -> Void) -> Command {
                 Command(id: id, localizedTitle: title, subtitle: nil, keywords: keywords + ["캡처", "capture", "screenshot", "스크린샷"],
-                        section: Self.section, icon: .symbol(symbol), hotkeyID: id, run: run)
+                        section: Self.section, icon: .symbol(symbol), hotkeyID: id,
+                        isListed: id != Self.stopID || coordinator.canStopRecording, run: run)
             }
             return [
                 command("capture.area", "Capture Area", "rectangle.dashed", keywords: ["area", "부분"]) { coordinator.captureArea() },

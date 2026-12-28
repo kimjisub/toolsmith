@@ -101,6 +101,19 @@ final class AnnotationTests: XCTestCase {
         XCTAssertEqual(doc.items[0].start, CGPoint(x: 15, y: 15)); XCTAssertEqual(doc.items[0].end, CGPoint(x: 55, y: 85))
     }
 
+    func testRestylingKeepsThePlaceAndCanBeUndone() {
+        var doc = AnnotationDocument()
+        let pen = stroke(.pen, [(10, 10), (50, 80)])
+        doc.add(pen)
+        doc.restyle(pen.id, color: .blue, lineWidth: 8, fontSize: 30)
+        XCTAssertEqual(doc.item(pen.id)?.color, .blue); XCTAssertEqual(doc.item(pen.id)?.lineWidth, 8)
+        XCTAssertEqual(doc.item(pen.id)?.points, pen.points)
+        doc.undo()
+        XCTAssertEqual(doc.items, [pen])
+        doc.restyle(pen.id, color: pen.color, lineWidth: pen.lineWidth, fontSize: pen.fontSize)
+        XCTAssertTrue(doc.canRedo, "the same style again is not a change")
+    }
+
     func testPenAndHighlighterAreFreehand() {
         XCTAssertTrue(AnnotationTool.pen.isFreehand); XCTAssertTrue(AnnotationTool.highlight.isFreehand)
         XCTAssertFalse(AnnotationTool.rectangle.isFreehand); XCTAssertFalse(AnnotationTool.arrow.isFreehand)

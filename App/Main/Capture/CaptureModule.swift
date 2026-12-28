@@ -24,13 +24,15 @@ import ToolsmithKit
         }
         source = CaptureCommandSource(coordinator: coordinator)
         coordinator.settings = { [weak host] in host?.settings.settings ?? Settings() }
-        coordinator.notify = { [weak host] text in host?.notify(text) }
+        coordinator.notify = { [weak host] text, tone in host?.notify(text, tone: tone) }
+        coordinator.onRecordingChanged = { [weak host] in host?.commandsChanged() }
         coordinator.onNeedsPermission = { [weak host] in host?.openSettings(.capture) }
     }
 
     var commandSources: [CommandSource] { [source] }
     var defaultHotkeys: [String: KeyCombo] { CaptureCommandSource.defaultHotkeys }
-    var isBusy: Bool { coordinator.isRecording || coordinator.isFinishingRecording }
+    /// Recording, or a picture with annotations that were neither copied nor saved: an update waits.
+    var isBusy: Bool { coordinator.isRecording || coordinator.isFinishingRecording || AnnotationEditorWindow.hasUnsavedWork }
     func settingsGroups(in environment: AppEnvironment) -> AnyView? { AnyView(CapturePane(settings: environment.settings)) }
 
     var menuBarItems: [MenuBarItem] {

@@ -181,6 +181,8 @@ struct ListRow: View {
     var icon: NSImage?
     let title: String
     var subtitle: String?
+    /// An identifier or a measure is set in monospaced type; words are not.
+    var subtitleIsCode = true
     let removeLabel: String
     let onRemove: () -> Void
 
@@ -189,7 +191,7 @@ struct ListRow: View {
             if let icon { Image(nsImage: icon).resizable().frame(width: IconSize.app, height: IconSize.app) }
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.role(.body))
-                if let subtitle { Text(subtitle).font(.role(.caption, design: .monospaced)).foregroundStyle(Ink.tertiary).lineLimit(1) }
+                if let subtitle { Text(subtitle).font(.role(.caption, design: subtitleIsCode ? .monospaced : .default)).foregroundStyle(Ink.tertiary).lineLimit(1) }
             }
             Spacer()
             Button(action: onRemove) { Image(systemName: "minus.circle.fill") }

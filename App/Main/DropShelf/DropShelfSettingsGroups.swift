@@ -4,6 +4,7 @@ import ToolsmithKit
 /// The shelf's groups on its settings page: when it comes out and where, what dragging out does, and its contents.
 struct DropShelfSettingsGroups: View {
     @ObservedObject var controller: DropShelfController
+    @State private var confirmingClear = false
 
     var body: some View {
         SettingsSection(title: String(localized: "Coming Out"),
@@ -22,9 +23,18 @@ struct DropShelfSettingsGroups: View {
                         footer: String(localized: "Kept on this Mac between launches. Files that are moved are followed; files that are deleted leave the shelf.")) {
             SettingsRow(title: String(localized: "Entries"), detail: controller.entries.isEmpty ? String(localized: "None")
                         : String(localized: "\(controller.entries.count) entries, \(controller.entries.filter(\.pinned).count) pinned")) {
-                RowButton(String(localized: "Clear")) { controller.clear(keepPinned: true) }.disabled(!controller.entries.contains { !$0.pinned })
-                RowButton(String(localized: "Clear All"), role: .destructive) { controller.clear(keepPinned: false) }.disabled(controller.entries.isEmpty)
+                RowButton(String(localized: "Clear…"), role: .destructive) { confirmingClear = true }.disabled(controller.entries.isEmpty)
             }
+        }
+        .confirmationDialog("Clear the shelf?", isPresented: $confirmingClear) {
+            // Only when the two differ.
+            if controller.entries.contains(where: \.pinned), controller.entries.contains(where: { !$0.pinned }) {
+                Button("Clear All but Pinned", role: .destructive) { controller.clear(keepPinned: true) }
+            }
+            Button("Clear Everything", role: .destructive) { controller.clear(keepPinned: false) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Files stay where they are. Text, links and images that are only on the shelf are deleted, and you can’t undo this.")
         }
     }
 

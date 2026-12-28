@@ -9,15 +9,23 @@ import ToolsmithKit
     @Published var banner: String?
 }
 
+/// What can be done with a card.
+enum ClipAction { case paste, pastePlain, copy, edit, openLink, reveal, togglePin, delete }
+
+extension ClipItem {
+    /// The address of a link, when it is one a browser opens.
+    var webURL: URL? { kind == .link ? text.flatMap { WebLink.url($0.trimmingCharacters(in: .whitespacesAndNewlines)) } : nil }
+    /// The copied files that are still where they were.
+    var existingFiles: [URL] { fileURLs.filter { FileManager.default.fileExists(atPath: $0) }.map { URL(fileURLWithPath: $0) } }
+}
+
 /// The clipboard history: a bar along the bottom of the screen, newest card first.
 struct ShelfView: View {
     @ObservedObject var model: ShelfModel
     @ObservedObject var presentation: ShelfPresentation
     let store: ClipStore
     var onCommand: (QueryCommand) -> Void
-    var onPick: (Int64) -> Void
-    /// Edit an image entry.
-    var onEdit: (Int64) -> Void
+    var onAction: (ClipAction, Int64) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     static let cardSize = CGSize(width: 232, height: 186)
@@ -88,13 +96,9 @@ struct ShelfView: View {
                         ClipCard(item: item, number: index < 9 ? index + 1 : nil, selected: item.id == model.selectedID, store: store)
                             .id(item.id)
                             .onAppear { model.appeared(item.id) }
-                            .onTapGesture(count: 2) { onPick(item.id) }
+                            .onTapGesture(count: 2) { onAction(.paste, item.id) }
                             .onTapGesture { model.select(item.id) }
-                            .contextMenu {
-                                if item.kind == .image {
-                                    Button("Edit") { onEdit(item.id) }
-                                }
-                            }
+                            .contextMenu { menu(item) }
                     }
                 }
                 .padding(.horizontal, Space.l)
@@ -109,13 +113,30 @@ struct ShelfView: View {
         }
     }
 
+    @ViewBuilder private func menu(_ item: ClipItem) -> some View {
+        Button("Paste into App") { onAction(.paste, item.id) }
+        if item.kind == .text { Button("Paste Without Formatting") { onAction(.pastePlain, item.id) } }
+        Button("Copy") { onAction(.copy, item.id) }
+        if item.kind == .image { Button("Edit") { onAction(.edit, item.id) } }
+        if item.webURL != nil { Button("Open Link") { onAction(.openLink, item.id) } }
+        if !item.existingFiles.isEmpty { Button("Show in Finder") { onAction(.reveal, item.id) } }
+        Divider()
+        Button(item.pinned ? "Unpin" : "Pin") { onAction(.togglePin, item.id) }
+        Button("Delete", role: .destructive) { onAction(.delete, item.id) }
+    }
+
+    /// Nothing to show: nothing was copied yet, or the search and the filters leave everything out.
     private var empty: some View {
-        let searching = !model.query.trimmingCharacters(in: .whitespaces).isEmpty || model.kind != nil || model.pinnedOnly
-        return Text(searching ? "No Matches" : "Nothing copied yet. Whatever you copy appears here.")
-            .font(.role(.body))
-            .foregroundStyle(Ink.tertiary)
-            .frame(maxWidth: .infinity)
-            .frame(height: Self.cardSize.height + 28)
+        Group {
+            if model.isNarrowed {
+                EmptyState(symbol: "magnifyingglass", title: String(localized: "No Matches"),
+                           detail: String(localized: "Nothing you copied fits this search and filter."),
+                           action: (String(localized: "Show Everything"), model.showEverything))
+            } else {
+                EmptyState(symbol: "doc.on.clipboard", title: String(localized: "Nothing Copied Yet"), detail: String(localized: "Whatever you copy appears here."))
+            }
+        }
+        .frame(height: Self.cardSize.height + 28)
     }
 
     private var footer: some View {
@@ -129,6 +150,7 @@ struct ShelfView: View {
                 KeyCap(label: "↵"); Text("Paste into App")
                 KeyCap(label: "⇧").padding(.leading, Space.m); KeyCap(label: "↵"); Text("Without Formatting")
                 KeyCap(label: "⌘").padding(.leading, Space.m); KeyCap(label: "1"); Text(verbatim: "~"); KeyCap(label: "9"); Text("Paste Directly")
+                KeyCap(label: "⌘").padding(.leading, Space.m); KeyCap(label: "C"); Text("Copy Only")
             }
             Spacer()
             KeyCap(label: "⇥"); Text("Kind")

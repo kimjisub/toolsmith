@@ -225,13 +225,15 @@ public final class DropShelfStore {
         if let loaded = document.load() { file = loaded }
     }
 
-    public func update(_ change: (inout DropShelfContents) -> Void) {
+    /// `keepingFiles` leaves the shelf's own files of removed entries in place, so the removal can be
+    /// undone; `removeUnusedFiles()` (or the next plain update) deletes them.
+    public func update(keepingFiles: Bool = false, _ change: (inout DropShelfContents) -> Void) {
         var next = file.contents
         change(&next)
         guard next != file.contents else { return }
         file.contents = next
         save()
-        removeUnusedFiles()
+        if !keepingFiles { removeUnusedFiles() }
     }
 
     public func updateOptions(_ change: (inout DropShelfOptions) -> Void) {

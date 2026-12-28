@@ -12,6 +12,8 @@ import ToolsmithKit
     private var hideWork: DispatchWorkItem?
     /// Paste this entry into the app in front. `plain` leaves formatting out.
     var onPaste: ((ClipItem, _ plain: Bool) -> Void)?
+    /// Put this entry on the clipboard without pasting it.
+    var onCopy: ((ClipItem) -> Void)?
     /// Open this image entry in the annotation editor.
     var onEdit: ((ClipItem) -> Void)?
     /// Asked each time the shelf opens: the reason nothing is being recorded, if any.
@@ -33,13 +35,9 @@ import ToolsmithKit
 
         let view = ShelfView(model: model, presentation: presentation, store: store,
                              onCommand: { [weak self] in self?.handle($0) },
-                             onPick: { [weak self] id in
+                             onAction: { [weak self] action, id in
                                  self?.model.select(id)
-                                 self?.pasteSelected(plain: false)
-                             },
-                             onEdit: { [weak self] id in
-                                 self?.model.select(id)
-                                 self?.editSelected()
+                                 self?.perform(action)
                              })
         let host = NSHostingView(rootView: view.environment(\.locale, .app))
         host.sizingOptions = []
@@ -88,7 +86,8 @@ import ToolsmithKit
         case .right, .down: model.move(by: 1)
         case .tab: model.cycleFilter()
         case .cancel: hide()
-        case .deleteEmpty, .backTab: break
+        case .backTab: model.cycleFilter(by: -1)
+        case .deleteEmpty: break
         case .submit:
             let shift = NSApp.currentEvent?.modifierFlags.contains(.shift) ?? false
             pasteSelected(plain: shift)
@@ -97,6 +96,32 @@ import ToolsmithKit
             hide()
             onPaste?(item, false)
         }
+    }
+
+    /// What a double click or the right-click menu asks of the selected card.
+    private func perform(_ action: ClipAction) {
+        switch action {
+        case .paste: pasteSelected(plain: false)
+        case .pastePlain: pasteSelected(plain: true)
+        case .copy: copySelected()
+        case .edit: editSelected()
+        case .openLink:
+            guard let url = model.selected?.webURL else { return }
+            hide()
+            NSWorkspace.shared.open(url)
+        case .reveal:
+            guard let files = model.selected?.existingFiles, !files.isEmpty else { return }
+            hide()
+            NSWorkspace.shared.activateFileViewerSelecting(files)
+        case .togglePin: model.togglePin()
+        case .delete: model.deleteSelected()
+        }
+    }
+
+    private func copySelected() {
+        guard let item = model.selected else { return }
+        hide()
+        onCopy?(item)
     }
 
     private func pasteSelected(plain: Bool) {
@@ -131,6 +156,11 @@ import ToolsmithKit
             return true
         }
         switch event.keyCode {
+        case 8:
+            // ⌘C copies the card, unless some of the search text is selected.
+            if let editor = firstResponder as? NSTextView, editor.selectedRange.length > 0 { return NSApp.sendAction(#selector(NSText.copy(_:)), to: nil, from: self) }
+            copySelected()
+            return true
         case 35: model.togglePin(); return true          // ⌘P
         case 14: editSelected(); return true             // ⌘E
         case 51: model.deleteSelected(); return true     // ⌘⌫

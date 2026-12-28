@@ -198,6 +198,8 @@ struct SettingsView: View {
 private struct SettingsSidebar: View {
     @ObservedObject var modules: ModuleManager
     @Binding var selection: SettingsPane
+    /// Accessibility, the one permission the features cannot do without, is needed and not allowed.
+    @State private var needsPermission = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -234,6 +236,15 @@ private struct SettingsSidebar: View {
         .frame(maxHeight: .infinity)
         .background(Shade.medium)
         .overlay(alignment: .trailing) { Line.subtle.frame(width: 1) }
+        .onAppear(perform: checkPermission)
+        .onChange(of: selection) { checkPermission() }
+        .onChange(of: modules.enabled) { checkPermission() }
+        // Allowed in System Settings: looked at again when the user comes back to this window.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in checkPermission() }
+    }
+
+    private func checkPermission() {
+        needsPermission = !AccessibilityPermission.isGranted && modules.descriptors.contains { modules.isEnabled($0.id) && $0.permissions.contains(.accessibility) }
     }
 
     private func item(_ pane: SettingsPane) -> some View {
@@ -243,6 +254,10 @@ private struct SettingsSidebar: View {
                 IconTile(symbol: pane.symbol(modules), color: pane.color(modules))
                 Text(pane.title(modules)).font(.role(.body)).fixedSize()
                 Spacer(minLength: 0)
+                if pane == .permissions, needsPermission {
+                    Image(systemName: "exclamationmark.circle.fill").font(.role(.secondary)).foregroundStyle(Status.warning)
+                        .help("A permission is needed").accessibilityLabel("A permission is needed")
+                }
             }
             .foregroundStyle(selected ? Color.white : Ink.secondary)
             .padding(.horizontal, Space.s)
