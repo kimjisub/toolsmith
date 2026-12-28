@@ -15,6 +15,9 @@ public final class LauncherEngine {
     public static let perSectionLimit = 8
     public static let recentLimit = 6
     public static let recentSection = CommandSection(id: "recent", title: localized("Recent"), order: -1)
+    /// Commands to start with, offered until this many different ones were used.
+    public static let starterLimit = 3
+    public static let starterSection = CommandSection(id: "starter", title: localized("Try These"), order: 2)
 
     /// The sources searched. Set when a feature is switched on or off; `reload()` reads them.
     public var sources: [CommandSource]
@@ -53,15 +56,26 @@ public final class LauncherEngine {
         all.filter { $0.hotkeyID != nil }
     }
 
+    /// Of `ids`, the commands to suggest to someone who has hardly used the launcher: not the ones
+    /// already in Recent, and none at all once a few different commands were used.
+    public func starters(_ ids: [String]) -> [ResultSection] {
+        let used = usage.recentIDs(limit: Self.starterLimit, now: now())
+        guard used.count < Self.starterLimit else { return [] }
+        let fresh = ids.filter { isListed($0) && !used.contains($0) }
+        return fresh.isEmpty ? [] : [ResultSection(section: Self.starterSection, commandIDs: fresh)]
+    }
+
+    private func isListed(_ id: String) -> Bool { byID[id]?.isListed == true }
+
     /// Matching commands grouped by section. An empty query shows what was used most recently.
     public func results(for query: String) -> [ResultSection] {
         let moment = now()
         guard !query.trimmingCharacters(in: .whitespaces).isEmpty else {
             // Ask for more than we show: some remembered commands may be gone (an uninstalled app).
-            let ids = usage.recentIDs(limit: Self.recentLimit * 4, now: moment).filter { byID[$0] != nil }
+            let ids = usage.recentIDs(limit: Self.recentLimit * 4, now: moment).filter(isListed)
             var sections = ids.isEmpty ? [] : [ResultSection(section: Self.recentSection, commandIDs: Array(ids.prefix(Self.recentLimit)))]
             for extra in sources.flatMap({ $0.emptyStateSections() }) + emptyStateExtra() {
-                let known = extra.commandIDs.filter { byID[$0] != nil }
+                let known = extra.commandIDs.filter(isListed)
                 if !known.isEmpty { sections.append(ResultSection(section: extra.section, commandIDs: known)) }
             }
             return sections
@@ -69,7 +83,7 @@ public final class LauncherEngine {
 
         // The section holding the best match comes first, so Return runs what was typed (an app's
         // name) rather than whatever a fixed section order happens to put on top.
-        return matches(for: query, among: all, at: moment)
+        return matches(for: query, among: all.filter(\.isListed), at: moment)
             .sorted { left, right in
                 if let a = left.value.first, let b = right.value.first {
                     if a.score.kind != b.score.kind { return a.score.kind < b.score.kind }
@@ -84,7 +98,7 @@ public final class LauncherEngine {
     /// An empty query lists the whole section, what is used most first, with `trailing` at the end.
     public func results(for query: String, in section: CommandSection, excluding: Set<String>, trailing: Set<String>) -> [ResultSection] {
         let moment = now()
-        let scoped = all.filter { $0.section == section && !excluding.contains($0.id) }
+        let scoped = all.filter { $0.isListed && $0.section == section && !excluding.contains($0.id) }
         let ids: [String]
         if query.trimmingCharacters(in: .whitespaces).isEmpty {
             ids = scoped.enumerated().sorted { left, right in

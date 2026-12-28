@@ -135,4 +135,22 @@ final class DropShelfTests: XCTestCase {
         """)
         XCTAssertEqual(ShelfReport(DropShelfContents(), imagePath: { $0 }).text, "The shelf is empty.")
     }
+
+    func testARemovalThatCanBeUndoneKeepsTheShelfsOwnFiles() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = DropShelfStore(directory: folder)
+        let name = try store.saveImage(Data([1, 2, 3]), extension: "png")
+        store.update { $0.add(.image(named: name, at: self.day)) }
+        let before = store.contents
+        store.update(keepingFiles: true) { $0.clear(keepPinned: false) }
+        XCTAssertTrue(store.contents.entries.isEmpty)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.imageURL(name).path))
+        store.update { $0 = before }
+        XCTAssertEqual(store.contents, before)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.imageURL(name).path), "back, with its picture")
+        store.update(keepingFiles: true) { $0.clear(keepPinned: false) }
+        store.removeUnusedFiles()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.imageURL(name).path))
+    }
 }

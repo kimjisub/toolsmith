@@ -41,7 +41,7 @@ extension CaptureModule {
                 let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(AppIdentity.compactName)-annotation-demo.png")
                 AnnotationDemo.render(to: url)
                 if let image = NSImage(contentsOf: url)?.cgImage(forProposedRect: nil, context: nil, hints: nil) {
-                    AnnotationEditorWindow.show(CapturedImage(image: image, scale: 2), onCopy: { _ in }, onSave: { _ in })
+                    AnnotationEditorWindow.show(CapturedImage(image: image, scale: 2), onCopy: { _ in }, onSave: { _ in false })
                 }
             }
         }

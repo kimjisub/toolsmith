@@ -29,6 +29,8 @@ import ToolsmithKit
     /// (the one in front when the launcher opened).
     var onSubmitFill: ((String, NSRunningApplication?) -> Void)?
     private var hideWork: DispatchWorkItem?
+    /// A result that came while the launcher was in use, shown once it closes.
+    private var heldNotice: UserNotice?
     private var subscriptions: Set<AnyCancellable> = []
 
     init(model: LauncherModel, settings: SettingsStore, ai: AISession) {
@@ -105,19 +107,27 @@ import ToolsmithKit
     }
 
     /// Shows one line where the launcher appears, for a moment, without taking the keyboard.
-    func showNotice(_ text: String) {
+    func showNotice(_ notice: UserNotice) {
+        // Good news does not take the launcher away from someone typing in it: it waits until they are done.
+        if isOpen, notice.tone != .problem {
+            heldNotice = notice.tone == .working ? nil : notice
+            return
+        }
         hideWork?.cancel()
         guard place() else { return }
         // The launcher may still hold the keyboard on its way out. A notice must not: let go of
         // it first (which schedules a hide), then cancel that hide and show.
         if isKeyWindow { orderOut(nil) }
         hideWork?.cancel()
-        presentation.notice = text
+        presentation.notice = notice
         orderFrontRegardless()
         presentation.isShown = true
+        NSAccessibility.post(element: self, notification: .announcementRequested,
+                             userInfo: [.announcement: notice.text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+        guard let seconds = notice.seconds else { return }
         let work = DispatchWorkItem { [weak self] in self?.hide() }
         hideWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.6, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }
 
     func show() {
@@ -166,7 +176,14 @@ import ToolsmithKit
         ai.stop()
         presentation.isShown = false
         hideWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in self?.orderOut(nil) }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.orderOut(nil)
+            if let held = self.heldNotice {
+                self.heldNotice = nil
+                self.showNotice(held)
+            }
+        }
         hideWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + Theme.disappear, execute: work)
     }
@@ -233,6 +250,15 @@ import ToolsmithKit
 
     /// Sends the question. This is the only place typed text leaves the Mac.
     private func ask() {
+        // Return in the empty field after an answer failed or was stopped asks the same question again.
+        if model.mode == .ai, ai.canRetry, model.query.trimmingCharacters(in: .whitespaces).isEmpty {
+            guard let key = aiKey() else {
+                onNeedsAIKey?()
+                return
+            }
+            ai.retry(key: key)
+            return
+        }
         guard !ai.isStreaming, case .ask(let question) = model.submit() else {
             if model.mode == .ai, !KeyStore.isAvailable, model.query.trimmingCharacters(in: .whitespaces).isEmpty { onNeedsAIKey?() }
             return

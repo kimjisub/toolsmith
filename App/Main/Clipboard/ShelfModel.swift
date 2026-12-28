@@ -75,9 +75,19 @@ import ToolsmithKit
         items.append(contentsOf: more.filter { !known.contains($0.id) })
     }
 
-    func cycleFilter() {
+    func cycleFilter(by step: Int = 1) {
         let index = Self.filters.firstIndex(of: kind) ?? 0
-        kind = Self.filters[(index + 1) % Self.filters.count]
+        kind = Self.filters[(index + step + Self.filters.count) % Self.filters.count]
+    }
+
+    /// Whether the search or a filter leaves something out.
+    var isNarrowed: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty || kind != nil || pinnedOnly }
+
+    /// Every entry again, from inside the open shelf.
+    func showEverything() {
+        pinnedOnly = false
+        kind = nil
+        query = ""
     }
 
     func togglePin() {

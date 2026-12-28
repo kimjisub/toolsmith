@@ -62,6 +62,7 @@ import ToolsmithKit
     private func wire() {
         guard let source, let shelf else { return }
         shelf.onPaste = { [weak self] item, plain in self?.paste(item, plain: plain) }
+        shelf.onCopy = { [weak self] item in self?.copy(item) }
         shelf.onEdit = { [weak self] item in self?.edit(item) }
         shelf.bannerText = { [weak host] in
             if !ClipboardMonitor.canRead { return String(localized: "macOS is blocking clipboard access, so new copies are not recorded. See Clipboard in Settings.") }
@@ -80,7 +81,7 @@ import ToolsmithKit
             // A notice takes the launcher over. If the user is already typing in it, their input matters more.
             guard let host, !host.panel.isKeyWindow else { return }
             let limit = ByteSize.text(ClipboardMonitor.maxImageBytes)
-            host.notify(String(localized: "The image is larger than \(limit) (\(ByteSize.text(bytes))), so it is not kept in clipboard history. You can still paste it."))
+            host.notify(String(localized: "The image is larger than \(limit) (\(ByteSize.text(bytes))), so it is not kept in clipboard history. You can still paste it."), tone: .info)
         }
         monitor.onCopy = { [weak self] draft in
             guard let self, let store = self.store, (try? store.record(draft, at: Date())) != nil else { return }
@@ -118,6 +119,18 @@ import ToolsmithKit
         if shelf?.isShown == true { shelfModel?.reload(keepSelection: true) }
     }
 
+    /// Puts an entry on the clipboard for the user to paste where and when they want.
+    private func copy(_ item: ClipItem) {
+        guard let store else { return }
+        guard Paster.write(item, from: store, plain: false) else {
+            host.notify(String(localized: "The contents of this item can no longer be found."))
+            return
+        }
+        store.touch(item.id, at: Date())
+        changed()
+        host.notify(String(localized: "Copied to the clipboard."), tone: .done)
+    }
+
     private func paste(_ item: ClipItem, plain: Bool) {
         guard let store else { return }
         guard Paster.write(item, from: store, plain: plain) else {
@@ -129,7 +142,7 @@ import ToolsmithKit
         // Give the panel a moment to let go of the keyboard, then press ⌘V for the user.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) { [weak self] in
             if !Paster.pressPaste() {
-                self?.host.notify(String(localized: "Copied. Press ⌘V to paste. (With Accessibility access it pastes right away.)"))
+                self?.host.notify(String(localized: "Copied. Press ⌘V to paste. (With Accessibility access it pastes right away.)"), tone: .info)
             }
         }
     }
@@ -147,7 +160,7 @@ import ToolsmithKit
         let scale = AnnotationEditorWindow.activeScreen?.backingScaleFactor ?? 2
         AnnotationEditorWindow.edit(CapturedImage(image: image, scale: scale),
                                     settings: { [weak host] in host?.settings.settings ?? ToolsmithKit.Settings() },
-                                    notify: { [weak host] text in host?.notify(text) })
+                                    notify: { [weak host] text, tone in host?.notify(text, tone: tone) })
     }
 
     func purge() {

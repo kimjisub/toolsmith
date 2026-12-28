@@ -10,17 +10,39 @@ import ToolsmithKit
     let capture: CapturedImage
     @Published var document = AnnotationDocument()
     @Published var tool: AnnotationTool = .arrow
-    @Published var color: AnnotationColor = .red
+    /// Picking a color or a weight also changes the selected annotation.
+    @Published var color: AnnotationColor = .red { didSet { restyleSelected() } }
     /// Index into `lineWidths` and `fontSizes`.
-    @Published var weight = 1
+    @Published var weight = 1 { didSet { restyleSelected() } }
     @Published var selectedID: UUID?
     /// The annotation being dragged out, not yet part of the document.
     @Published var draft: Annotation?
 
+    /// What was drawn when the picture was last copied or saved.
+    private var delivered: [Annotation] = []
+
     init(capture: CapturedImage) { self.capture = capture }
+
+    /// Something was drawn or changed since the picture was last copied or saved.
+    var hasUnsavedWork: Bool { !document.items.isEmpty && document.items != delivered }
+    func markDelivered() { delivered = document.items }
 
     var lineWidth: CGFloat { Self.lineWidths[weight] }
     var fontSize: CGFloat { Self.fontSizes[weight] }
+
+    /// Selects an annotation; the toolbar shows its color and weight.
+    func select(_ id: UUID?) {
+        selectedID = nil
+        guard let id, let item = document.item(id) else { return }
+        color = item.color
+        weight = Self.lineWidths.firstIndex(of: item.lineWidth) ?? weight
+        selectedID = id
+    }
+
+    private func restyleSelected() {
+        guard let selectedID else { return }
+        document.restyle(selectedID, color: color, lineWidth: lineWidth, fontSize: fontSize)
+    }
 
     func deleteSelected() {
         guard let selectedID else { return }
@@ -39,14 +61,14 @@ import ToolsmithKit
 extension AnnotationEditorWindow {
     /// Opens the editor on a picture. Copy puts the result on the clipboard (and so in its history);
     /// Save writes it to the capture folder.
-    static func edit(_ capture: CapturedImage, settings: @escaping () -> ToolsmithKit.Settings, notify: @escaping (String) -> Void) {
+    static func edit(_ capture: CapturedImage, settings: @escaping () -> ToolsmithKit.Settings, notify: @escaping (String, NoticeTone) -> Void) {
         show(capture,
              onCopy: { result in
                  CaptureCoordinator.copy(result)
-                 notify(String(localized: "Annotated image copied."))
+                 notify(String(localized: "Annotated image copied."), .done)
              },
              onSave: { result in
-                 CaptureCoordinator.save(png: result.pngData, settings: settings(), announce: true, notify: notify)
+                 CaptureCoordinator.save(png: result.pngData, settings: settings(), announce: true, notify: notify) != nil
              })
     }
 }
@@ -58,7 +80,8 @@ extension AnnotationEditorWindow {
     private let model: AnnotationEditorModel
     private weak var canvas: AnnotationCanvasView?
     private let onCopy: (CapturedImage) -> Void
-    private let onSave: (CapturedImage) -> Void
+    /// False when it could not be saved.
+    private let onSave: (CapturedImage) -> Bool
 
     /// The display the user is working on: the one the pointer is on.
     static var activeScreen: NSScreen? {
@@ -68,7 +91,7 @@ extension AnnotationEditorWindow {
 
     /// `screen` is where the window opens; nil means the display the pointer is on.
     static func show(_ capture: CapturedImage, on screen: NSScreen? = nil,
-                     onCopy: @escaping (CapturedImage) -> Void, onSave: @escaping (CapturedImage) -> Void) {
+                     onCopy: @escaping (CapturedImage) -> Void, onSave: @escaping (CapturedImage) -> Bool) {
         let target = screen ?? activeScreen
         let window = AnnotationEditorWindow(capture: capture, screen: target, onCopy: onCopy, onSave: onSave)
         open.append(window)
@@ -85,7 +108,7 @@ extension AnnotationEditorWindow {
         setFrameOrigin(NSPoint(x: (visible.midX - frame.width / 2).rounded(), y: (visible.midY - frame.height / 2).rounded()))
     }
 
-    private init(capture: CapturedImage, screen: NSScreen?, onCopy: @escaping (CapturedImage) -> Void, onSave: @escaping (CapturedImage) -> Void) {
+    private init(capture: CapturedImage, screen: NSScreen?, onCopy: @escaping (CapturedImage) -> Void, onSave: @escaping (CapturedImage) -> Bool) {
         model = AnnotationEditorModel(capture: capture)
         self.onCopy = onCopy
         self.onSave = onSave
@@ -97,7 +120,7 @@ extension AnnotationEditorWindow {
         let zoom = min(1, available.width / capture.pointSize.width, available.height / capture.pointSize.height)
         let canvasSize = CGSize(width: (capture.pointSize.width * zoom).rounded(), height: (capture.pointSize.height * zoom).rounded())
         // Never narrower than the toolbar needs, so the window does not grow (and slide off center) after it opens.
-        let content = CGSize(width: max(canvasSize.width, 790), height: canvasSize.height + toolbarHeight)
+        let content = CGSize(width: max(canvasSize.width, 940), height: canvasSize.height + toolbarHeight)
 
         super.init(contentRect: NSRect(x: visible.midX - content.width / 2, y: visible.midY - content.height / 2, width: content.width, height: content.height),
                    styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
@@ -120,17 +143,42 @@ extension AnnotationEditorWindow {
     private func copyResult() {
         canvas?.commitText()
         onCopy(model.rendered())
+        model.markDelivered()
     }
 
     private func saveResult() {
         canvas?.commitText()
-        onSave(model.rendered())
+        if onSave(model.rendered()) { model.markDelivered() }
     }
 
     /// Copies the result and closes: the usual way out.
     private func done() {
         copyResult()
         close()
+    }
+
+    private var hasUnsavedWork: Bool { model.hasUnsavedWork || canvas?.isEditingText == true }
+    /// Whether any open editor holds annotations that were neither copied nor saved.
+    static var hasUnsavedWork: Bool { open.contains(where: \.hasUnsavedWork) }
+
+    /// ⌘W, esc and the close button: annotations not copied or saved yet are asked about first.
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        canvas?.commitText()
+        guard hasUnsavedWork else { return true }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Copy the annotated image before closing?")
+        alert.informativeText = String(localized: "What you drew is lost if you close without copying or saving it.")
+        alert.addButton(withTitle: String(localized: "Copy and Close"))
+        alert.addButton(withTitle: String(localized: "Close Without Copying")).hasDestructiveAction = true
+        alert.addButton(withTitle: String(localized: "Cancel")).keyEquivalent = "\u{1b}"
+        alert.beginSheetModal(for: self) { [weak self] response in
+            switch response {
+            case .alertFirstButtonReturn: self?.done()
+            case .alertSecondButtonReturn: self?.close()
+            default: break
+            }
+        }
+        return false
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -145,7 +193,7 @@ extension AnnotationEditorWindow {
         case ([.command, .shift], 6): model.redo(); return true
         case (.command, 8): copyResult(); return true
         case (.command, 1): saveResult(); return true
-        case (.command, 13): close(); return true
+        case (.command, 13): performClose(nil); return true
         default: return super.performKeyEquivalent(with: event)
         }
     }
@@ -202,7 +250,9 @@ private struct AnnotationEditorView: View {
                             .overlay(Circle().strokeBorder(model.color == color ? Ink.primary : Line.strong, lineWidth: model.color == color ? 2 : 1))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(color.rawValue)
+                    .help(color.title)
+                    .accessibilityLabel(color.title)
+                    .accessibilityAddTraits(model.color == color ? .isSelected : [])
                 }
             }
             divider
@@ -213,9 +263,13 @@ private struct AnnotationEditorView: View {
             Button { model.undo() } label: { Image(systemName: "arrow.uturn.backward") }.disabled(!model.document.canUndo).help("Undo (⌘Z)")
             Button { model.redo() } label: { Image(systemName: "arrow.uturn.forward") }.disabled(!model.document.canRedo).help("Redo (⇧⌘Z)")
             Spacer(minLength: Space.s)
-            Button("Copy", action: onCopy).help(Text(verbatim: "⌘C"))
-            Button("Save", action: onSave).help(Text(verbatim: "⌘S"))
-            Button("Done", action: onDone).keyboardShortcut(.defaultAction).help("Copy and Close (↵)")
+            // Never squeezed: beside a small picture the window grows instead of the labels going.
+            Group {
+                Button("Copy", action: onCopy).help(Text(verbatim: "⌘C"))
+                Button("Save", action: onSave).help(Text(verbatim: "⌘S"))
+                Button("Done", action: onDone).keyboardShortcut(.defaultAction).help("Copy and Close (↵)")
+            }
+            .fixedSize()
         }
         .padding(.horizontal, Space.l)
         .background(Surface.canvasBar)
@@ -291,7 +345,7 @@ private struct CanvasHost: NSViewRepresentable {
         let point = point(event)
         switch model.tool {
         case .select:
-            model.selectedID = model.document.hitTest(point)
+            model.select(model.document.hitTest(point))
             if let id = model.selectedID { moving = (id, point, .zero) }
         case .text:
             beginText(at: point)
@@ -395,11 +449,8 @@ private struct CanvasHost: NSViewRepresentable {
         switch event.keyCode {
         case 51, 117: model.deleteSelected() // ⌫, ⌦
         case 53:
-            // esc drops the selection first. It closes the window only when nothing was drawn,
-            // so a stray key never throws work away.
-            if model.selectedID != nil { model.selectedID = nil }
-            else if model.document.items.isEmpty { window?.close() }
-            else { NSSound.beep() }
+            // esc drops the selection first, then closes the window, which asks when that would lose work.
+            if model.selectedID != nil { model.selectedID = nil } else { window?.performClose(nil) }
         default:
             if flags.isEmpty || flags == .shift, let tool = Self.toolKeys[event.keyCode] {
                 model.tool = tool

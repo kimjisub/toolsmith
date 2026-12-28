@@ -19,9 +19,17 @@ struct ClipboardPane: View {
         return nil
     }
 
+    /// Names the shortcut the user has, not the one the app came with.
+    private var lead: String {
+        guard let combo = settings.settings.hotkeys.combo(for: ClipboardCommandSource.openID) else {
+            return String(localized: "Open the history strip from the launcher, find something and paste it again. The history is never sent anywhere.")
+        }
+        return String(localized: "Press \(combo.display) to open the history strip, find something and paste it again. The history is never sent anywhere.")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xxl) {
-            SettingsLead(text: String(localized: "Press ⌥V to open the history strip, find something and paste it again. The history is never sent anywhere."))
+            SettingsLead(text: lead)
             if !ClipboardMonitor.canRead {
                 Notice(text: String(localized: "macOS is blocking what you copy in other apps. In System Settings → Privacy & Security → Paste from Other Apps, set \(AppIdentity.name) to Allow."))
             }
@@ -38,7 +46,8 @@ struct ClipboardPane: View {
             }
             SettingsSection(title: String(localized: "Apps Not Recorded"), footer: String(localized: "What you copy while one of these apps is in front, like a password manager, isn’t recorded. Copies marked as passwords are never recorded, whatever the app.")) {
                 ForEach(settings.settings.clipIgnoredApps, id: \.self) { bundleID in
-                    ListRow(icon: AppIconCache.icon(bundleID: bundleID), title: Self.name(of: bundleID), subtitle: bundleID,
+                    ListRow(icon: AppIconCache.icon(bundleID: bundleID), title: Self.name(of: bundleID), subtitle: Self.isInstalled(bundleID) ? bundleID : String(localized: "Not installed"),
+                            subtitleIsCode: Self.isInstalled(bundleID),
                             removeLabel: String(localized: "Remove \(Self.name(of: bundleID))")) {
                         settings.update { $0.clipIgnoredApps.removeAll { $0 == bundleID } }
                     }
@@ -58,8 +67,10 @@ struct ClipboardPane: View {
 
     private func refresh() { stats = clipboard.stats() }
 
+    private static func isInstalled(_ bundleID: String) -> Bool { NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) != nil }
+
     private static func name(of bundleID: String) -> String {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return bundleID }
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return ClipboardPolicy.ignoredAppNames[bundleID] ?? bundleID }
         return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
     }
 

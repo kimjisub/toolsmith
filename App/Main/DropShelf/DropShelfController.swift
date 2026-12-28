@@ -11,6 +11,9 @@ import ToolsmithKit
     /// Something is being dragged over the shelf.
     @Published var isTargeted = false
 
+    /// The shelf as it was before the last removal by hand, until something else changes it or it is put away.
+    @Published private(set) var beforeRemoval: [ShelfEntry]?
+
     let store: DropShelfStore
     let thumbnails = ShelfThumbnails()
     /// True while an entry is being dragged out of the shelf.
@@ -57,14 +60,30 @@ import ToolsmithKit
 
     // MARK: Changing
 
-    func remove(_ id: UUID) {
-        change { $0.remove(id) }
+    /// `undoable`: from the shelf's own screens, where a way back is shown.
+    func remove(_ id: UUID, undoable: Bool = false) {
+        change(undoable: undoable) { $0.remove(id) }
         if selectedID == id { selectedID = entries.first?.id }
     }
 
     func setPinned(_ id: UUID, _ pinned: Bool) { change { $0.setPinned(id, pinned) } }
     func unstack(_ id: UUID) { change { $0.unstack(id) } }
-    func clear(keepPinned: Bool) { change { $0.clear(keepPinned: keepPinned) } }
+    func clear(keepPinned: Bool, undoable: Bool = false) { change(undoable: undoable) { $0.clear(keepPinned: keepPinned) } }
+
+    /// How many entries the undo brings back.
+    var removedCount: Int { max(0, (beforeRemoval?.count ?? 0) - entries.count) }
+
+    func undoRemoval() {
+        guard let before = beforeRemoval else { return }
+        change { $0.entries = before }
+    }
+
+    /// The removal can no longer be undone: the shelf's own files of what was removed go now.
+    func endUndo() {
+        guard beforeRemoval != nil else { return }
+        beforeRemoval = nil
+        store.removeUnusedFiles()
+    }
 
     func updateOptions(_ edit: (inout DropShelfOptions) -> Void) {
         store.updateOptions(edit)
@@ -76,9 +95,13 @@ import ToolsmithKit
         change { $0.refresh(locate: ShelfPasteboard.locate) }
     }
 
-    private func change(_ edit: (inout DropShelfContents) -> Void) {
-        store.update(edit)
+    private func change(undoable: Bool = false, _ edit: (inout DropShelfContents) -> Void) {
+        let before = store.contents.entries
+        // The files of an earlier removal stay until its undo ends, whatever this change is.
+        store.update(keepingFiles: undoable, edit)
         entries = store.contents.entries
+        guard entries != before else { return }
+        if undoable { beforeRemoval = before } else { endUndo() }
     }
 
     func entry(_ id: UUID) -> ShelfEntry? { entries.first { $0.id == id } }

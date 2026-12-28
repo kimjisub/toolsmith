@@ -25,7 +25,7 @@ struct DropShelfWindowView: View {
                 }
                 Spacer(minLength: Space.s)
                 if controller.entries.contains(where: { !$0.pinned }) {
-                    IconButton(symbol: "trash", label: String(localized: "Clear Shelf")) { controller.clear(keepPinned: true) }
+                    IconButton(symbol: "trash", label: String(localized: "Clear Shelf")) { controller.clear(keepPinned: true, undoable: true) }
                 }
                 IconButton(symbol: "xmark", label: String(localized: "Put Away")) { close() }
             }
@@ -42,6 +42,10 @@ struct DropShelfWindowView: View {
                 }
                 .scrollIndicators(.never)
             }
+            if controller.removedCount > 0 {
+                Line.subtle.frame(height: 1)
+                DropShelfUndoRow(controller: controller).padding(.horizontal, Space.m).padding(.vertical, Space.s)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(Ink.primary)
@@ -49,6 +53,19 @@ struct DropShelfWindowView: View {
         .overlay(RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
             .strokeBorder(controller.isTargeted ? Brand.accent : Color.clear, lineWidth: 2))
         .animation(.easeOut(duration: 0.12), value: controller.isTargeted)
+    }
+}
+
+/// The way back after entries were taken off, until the shelf is put away.
+struct DropShelfUndoRow: View {
+    @ObservedObject var controller: DropShelfController
+
+    var body: some View {
+        HStack(spacing: Space.s) {
+            Text("\(controller.removedCount) taken off").font(.role(.detail)).foregroundStyle(Ink.tertiary)
+            Spacer(minLength: Space.s)
+            RowButton(String(localized: "Undo")) { controller.undoRemoval() }
+        }
     }
 }
 
@@ -235,7 +252,7 @@ final class ShelfDragView: NSView, NSDraggingSource {
         menu.addItem(.separator())
         add(entry.pinned ? String(localized: "Unpin") : String(localized: "Pin")) { controller.setPinned(id, !entry.pinned) }
         if entry.isStack { add(String(localized: "Split Stack")) { controller.unstack(id) } }
-        add(String(localized: "Remove from Shelf")) { controller.remove(id) }
+        add(String(localized: "Remove from Shelf")) { controller.remove(id, undoable: true) }
         return menu
     }
 }

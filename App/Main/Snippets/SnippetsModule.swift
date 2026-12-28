@@ -87,7 +87,7 @@ import ToolsmithKit
             guard ownWindowHasKeys || !Paster.pressPaste(into: target) else { return }
             self.host.notify(AccessibilityPermission.isGranted
                 ? String(localized: "The app in use changed, so the text was only copied. Press ⌘V to paste.")
-                : String(localized: "Copied. Press ⌘V to paste. (With Accessibility access it pastes right away.)"))
+                : String(localized: "Copied. Press ⌘V to paste. (With Accessibility access it pastes right away.)"), tone: .info)
         }
         pasteWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.14, execute: work)

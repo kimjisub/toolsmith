@@ -23,6 +23,7 @@ import ToolsmithKit
     let panel: DropShelfPanel
     private let watcher = DragWatcher()
     private let commands: DropShelfCommandSource
+    private var quitting: AnyCancellable?
 
     init(host: ModuleHost) {
         self.host = host
@@ -75,7 +76,8 @@ import ToolsmithKit
                                                                  self?.panel.quickLook(id)
                                                              }))
                      },
-                     onShow: { [weak self] _ in self?.controller.refresh() })]
+                     onShow: { [weak self] _ in self?.controller.refresh() },
+                     onHide: { [weak self] in self?.controller.endUndo() })]
     }
 
     func settingsGroups(in environment: AppEnvironment) -> AnyView? {
@@ -85,10 +87,14 @@ import ToolsmithKit
     func start() {
         controller.refresh()
         watcher.start()
+        // What was taken off and could still be brought back does not stay on disk after the app quits.
+        quitting = NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.controller.endUndo() } }
     }
 
     func stop() {
         watcher.stop()
+        quitting = nil
         panel.hide()
         host.closePanel()
         controller.thumbnails.clear()
@@ -98,7 +104,7 @@ import ToolsmithKit
         if controller.addClipboard() {
             panel.show()
         } else {
-            host.notify(String(localized: "The clipboard holds nothing the shelf can take."))
+            host.notify(String(localized: "The clipboard holds nothing the shelf can take."), tone: .info)
         }
     }
 }
@@ -122,11 +128,12 @@ struct DropShelfPanelScreen: View {
                 .frame(maxHeight: DropShelfStyle.listMaxHeight)
                 .fixedSize(horizontal: false, vertical: true)
             }
+            if controller.removedCount > 0 { DropShelfUndoRow(controller: controller) }
             HStack(spacing: Space.s) {
                 RowButton(String(localized: "Show at Screen Edge"), action: showAtEdge)
                 Spacer()
                 if controller.entries.contains(where: { !$0.pinned }) {
-                    RowButton(String(localized: "Clear Shelf")) { controller.clear(keepPinned: true) }
+                    RowButton(String(localized: "Clear Shelf")) { controller.clear(keepPinned: true, undoable: true) }
                 }
             }
         }

@@ -41,10 +41,14 @@ public struct Command: Identifiable {
     /// True when running the command does not close the launcher: the launcher goes on to
     /// something else in place (a snippet whose variables are filled in there).
     public let keepsLauncherOpen: Bool
+    /// False while there is nothing for it to do (stopping a recording when none runs): the launcher
+    /// leaves it out, and its shortcut can still be set.
+    public let isListed: Bool
     public let run: @MainActor () -> Void
 
     public init(id: String, title: String, subtitle: String?, keywords: [String], section: CommandSection,
-                icon: CommandIcon, hotkeyID: String?, launcherShortcut: String? = nil, tracksUsage: Bool = true, keepsLauncherOpen: Bool = false, run: @escaping @MainActor () -> Void) {
+                icon: CommandIcon, hotkeyID: String?, launcherShortcut: String? = nil, tracksUsage: Bool = true, keepsLauncherOpen: Bool = false,
+                isListed: Bool = true, run: @escaping @MainActor () -> Void) {
         self.id = id
         self.title = title
         self.subtitle = subtitle
@@ -55,19 +59,21 @@ public struct Command: Identifiable {
         self.launcherShortcut = launcherShortcut
         self.tracksUsage = tracksUsage
         self.keepsLauncherOpen = keepsLauncherOpen
+        self.isListed = isListed
         self.run = run
     }
 
     /// A command whose title comes from a string catalog. It shows in the app's language and is
     /// found by its title in every language the app ships ("Left half" and "왼쪽 절반" alike).
     public init(id: String, localizedTitle: LocalizedStringResource, subtitle: String?, keywords: [String], section: CommandSection,
-                icon: CommandIcon, hotkeyID: String?, launcherShortcut: String? = nil, tracksUsage: Bool = true, keepsLauncherOpen: Bool = false, run: @escaping @MainActor () -> Void) {
+                icon: CommandIcon, hotkeyID: String?, launcherShortcut: String? = nil, tracksUsage: Bool = true, keepsLauncherOpen: Bool = false,
+                isListed: Bool = true, run: @escaping @MainActor () -> Void) {
         var shown = localizedTitle
         shown.locale = .app
         let title = String(localized: shown)
         self.init(id: id, title: title, subtitle: subtitle, keywords: keywords + Localized.everyLanguage(localizedTitle).filter { $0 != title },
                   section: section, icon: icon, hotkeyID: hotkeyID, launcherShortcut: launcherShortcut, tracksUsage: tracksUsage,
-                  keepsLauncherOpen: keepsLauncherOpen, run: run)
+                  keepsLauncherOpen: keepsLauncherOpen, isListed: isListed, run: run)
     }
 }
 

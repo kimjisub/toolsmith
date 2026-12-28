@@ -55,6 +55,17 @@ public enum AnnotationTool: String, CaseIterable, Sendable {
 public enum AnnotationColor: String, CaseIterable, Sendable {
     case red, yellow, green, blue, white, black
 
+    public var title: String {
+        switch self {
+        case .red: return localized("Red")
+        case .yellow: return localized("Yellow")
+        case .green: return localized("Green")
+        case .blue: return localized("Blue")
+        case .white: return localized("White")
+        case .black: return localized("Black")
+        }
+    }
+
     public var rgb: RGBColor {
         switch self {
         case .red: return RGBColor(red: 255, green: 69, blue: 58)
@@ -176,6 +187,18 @@ public struct AnnotationDocument: Equatable {
             items[index].points = items[index].points.map { CGPoint(x: $0.x + offset.width, y: $0.y + offset.height) }
         }
     }
+
+    /// Gives an annotation another color and weight. Its place and shape stay.
+    public mutating func restyle(_ id: UUID, color: AnnotationColor, lineWidth: CGFloat, fontSize: CGFloat) {
+        change { items in
+            guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+            items[index].color = color
+            items[index].lineWidth = lineWidth
+            items[index].fontSize = fontSize
+        }
+    }
+
+    public func item(_ id: UUID) -> Annotation? { items.first { $0.id == id } }
 
     public mutating func undo() {
         guard let previous = undoStack.popLast() else { return }

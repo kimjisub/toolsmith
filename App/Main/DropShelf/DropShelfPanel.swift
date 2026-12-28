@@ -65,6 +65,7 @@ import ToolsmithKit
     func hide() {
         hideWork?.cancel()
         shownByDrag = false
+        controller.endUndo()
         if QLPreviewPanel.sharedPreviewPanelExists(), QLPreviewPanel.shared().isVisible { QLPreviewPanel.shared().orderOut(nil) }
         orderOut(nil)
     }
@@ -132,11 +133,20 @@ import ToolsmithKit
         switch event.keyCode {
         case 53: hide()                                                       // esc
         case 49: if let selected { quickLook(selected) }                      // space
-        case 51, 117: if let selected { controller.remove(selected) }         // delete, forward delete
+        case 51, 117: if let selected { controller.remove(selected, undoable: true) } // delete, forward delete
         case 36: if let selected { controller.open(selected) }                // return
         case 125, 126: moveSelection(by: event.keyCode == 125 ? 1 : -1)       // down, up
         default: super.keyDown(with: event)
         }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        // ⌘Z
+        guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command, event.keyCode == 6, controller.beforeRemoval != nil else {
+            return super.performKeyEquivalent(with: event)
+        }
+        controller.undoRemoval()
+        return true
     }
 
     private func moveSelection(by step: Int) {

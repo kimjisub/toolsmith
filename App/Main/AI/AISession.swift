@@ -22,6 +22,15 @@ struct AITurn: Identifiable, Equatable {
     var isEmpty: Bool { turns.isEmpty }
     var lastAnswer: String? { turns.last(where: { !$0.answer.isEmpty })?.answer }
 
+    /// Whether the last question ended without a whole answer (an error, or stopped).
+    var canRetry: Bool { !isStreaming && turns.last?.error != nil }
+
+    /// Asks the last question again, in place of its failed answer.
+    func retry(key: String) {
+        guard canRetry, let last = turns.popLast() else { return }
+        ask(last.question, key: key)
+    }
+
     func ask(_ question: String, key: String) {
         stop()
         // Earlier questions and answers go along, so a follow-up is understood.

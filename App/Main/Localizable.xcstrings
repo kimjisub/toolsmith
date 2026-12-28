@@ -93,12 +93,12 @@
         }
       }
     },
-    "%@ is ready. It will be installed when the recording ends." : {
+    "%@ is ready. It will be installed once your recording or annotations are finished." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 버전이 준비됐습니다. 녹화가 끝나면 바꿉니다."
+            "value" : "%@ 버전이 준비됐습니다. 녹화나 주석 편집이 끝나면 바꿉니다."
           }
         }
       }
@@ -431,6 +431,16 @@
         }
       }
     },
+    "%lld taken off" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개를 뺐습니다"
+          }
+        }
+      }
+    },
     "%lld:00" : {
       "localizations" : {
         "ko" : {
@@ -527,6 +537,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "새 버전은 개발자 서명과 애플 공증을 확인한 뒤에만 설치하고, 화면 녹화 중이면 끝날 때까지 기다립니다. 받거나 바꾸지 못한 버전은 알림으로 알리고 자동으로 다시 받지 않습니다."
+          }
+        }
+      }
+    },
+    "A permission is needed" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "권한이 필요합니다"
           }
         }
       }
@@ -1759,6 +1779,16 @@
         }
       }
     },
+    "Clear the shelf?" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선반을 비울까요?"
+          }
+        }
+      }
+    },
     "Clear the system monitor history?" : {
       "localizations" : {
         "ko" : {
@@ -1895,6 +1925,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "닫기"
+          }
+        }
+      }
+    },
+    "Close Without Copying" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사하지 않고 닫기"
           }
         }
       }
@@ -2097,6 +2137,16 @@
         }
       }
     },
+    "Copied to the clipboard." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클립보드에 복사했습니다."
+          }
+        }
+      }
+    },
     "Copied. Press ⌘V to paste. (With Accessibility access it pastes right away.)" : {
       "localizations" : {
         "ko" : {
@@ -2137,6 +2187,16 @@
         }
       }
     },
+    "Copy Only" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사만"
+          }
+        }
+      }
+    },
     "Copy Text from Screen" : {
       "localizations" : {
         "ko" : {
@@ -2147,12 +2207,32 @@
         }
       }
     },
+    "Copy and Close" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사하고 닫기"
+          }
+        }
+      }
+    },
     "Copy and Close (↵)" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사하고 닫기 (↵)"
+          }
+        }
+      }
+    },
+    "Copy the annotated image before closing?" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기 전에 주석을 넣은 그림을 복사할까요?"
           }
         }
       }
@@ -3077,6 +3157,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "선반에 올린 파일은 원래 자리에 그대로 있고, 같은 디스크의 폴더로 끌어 놓으면 그리로 옮겨집니다. 고정한 항목은 선반에 남습니다."
+          }
+        }
+      }
+    },
+    "Files stay where they are. Text, links and images that are only on the shelf are deleted, and you can’t undo this." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일은 원래 자리에 그대로 있습니다. 선반에만 있는 글, 링크, 그림은 지워지며 되돌릴 수 없습니다."
           }
         }
       }
@@ -4842,22 +4932,22 @@
         }
       }
     },
-    "Nothing copied yet. Whatever you copy appears here." : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 복사한 것이 없습니다. 무언가를 복사하면 여기에 쌓입니다."
-          }
-        }
-      }
-    },
     "Nothing recorded yet." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "아직 기록이 없습니다."
+          }
+        }
+      }
+    },
+    "Nothing you copied fits this search and filter." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색어와 필터에 맞는 항목이 없습니다."
           }
         }
       }
@@ -4982,6 +5072,16 @@
         }
       }
     },
+    "Open Link" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 열기"
+          }
+        }
+      }
+    },
     "Open Login Items" : {
       "localizations" : {
         "ko" : {
@@ -5018,6 +5118,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앱을 열고, 창을 나누고, 복사했던 것을 찾고, 화면을 찍고, 묻습니다. 어느 앱 위에서든."
+          }
+        }
+      }
+    },
+    "Open the history strip from the launcher, find something and paste it again. The history is never sent anywhere." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처에서 기록 띠를 열어 찾고 다시 붙입니다. 기록은 어디로도 보내지 않습니다."
           }
         }
       }
@@ -5168,6 +5278,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "바로 붙여넣기"
+          }
+        }
+      }
+    },
+    "Paste Without Formatting" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서식 없이 붙여넣기"
           }
         }
       }
@@ -5393,22 +5513,22 @@
         }
       }
     },
+    "Press %@ to open the history strip, find something and paste it again. The history is never sent anywhere." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 키를 눌러 기록 띠를 열고, 찾아서 다시 붙입니다. 기록은 어디로도 보내지 않습니다."
+          }
+        }
+      }
+    },
     "Press keys…" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "키를 누르세요…"
-          }
-        }
-      }
-    },
-    "Press ⌥V to open the history strip, find something and paste it again. The history is never sent anywhere." : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌥V로 기록 띠를 열어 찾고 다시 붙입니다. 기록은 어디로도 보내지 않습니다."
           }
         }
       }
@@ -5629,6 +5749,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "녹화"
+          }
+        }
+      }
+    },
+    "Recording Now" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 녹화 중"
           }
         }
       }
@@ -5963,6 +6093,16 @@
         }
       }
     },
+    "Saved to %@ and copied." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 저장하고 복사했습니다."
+          }
+        }
+      }
+    },
     "Saved to %@." : {
       "localizations" : {
         "ko" : {
@@ -6289,6 +6429,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "선반 열기"
+          }
+        }
+      }
+    },
+    "Show Everything" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 보기"
           }
         }
       }
@@ -7359,6 +7509,16 @@
         }
       }
     },
+    "Try Again" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        }
+      }
+    },
     "Try pressing it now" : {
       "localizations" : {
         "ko" : {
@@ -7535,6 +7695,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘 원달러 환율"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌리기"
           }
         }
       }
@@ -7903,6 +8073,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "비밀번호 관리 앱처럼 이 앱들이 앞에 있을 때 복사한 것은 쌓이지 않습니다. 비밀번호로 표시된 복사는 앱과 상관없이 쌓이지 않습니다."
+          }
+        }
+      }
+    },
+    "What you drew is lost if you close without copying or saving it." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사하거나 저장하지 않고 닫으면 그린 내용이 사라집니다."
           }
         }
       }

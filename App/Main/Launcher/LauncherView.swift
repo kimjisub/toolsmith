@@ -5,8 +5,8 @@ import ToolsmithKit
 @MainActor final class LauncherPresentation: ObservableObject {
     @Published var isShown = false
     @Published var maxHeight: CGFloat = 520
-    /// One line shown instead of the launcher (why an action could not be done).
-    @Published var notice: String?
+    /// One line shown instead of the launcher (what was done, or why it could not be).
+    @Published var notice: UserNotice?
 }
 
 struct LauncherView: View {
@@ -20,6 +20,8 @@ struct LauncherView: View {
     var onPick: (String) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The row under the pointer.
+    @State private var hoveredID: String?
 
     private static let queryRowHeight: CGFloat = 64
     private static let hintHeight: CGFloat = 34
@@ -32,11 +34,12 @@ struct LauncherView: View {
         VStack(spacing: 0) {
             if let notice = presentation.notice {
                 HStack(spacing: Space.m) {
-                    Image(systemName: "exclamationmark.circle").font(.role(.heading)).foregroundStyle(Status.warning)
-                    Text(notice).font(.role(.emphasis)).foregroundStyle(Ink.primary)
+                    NoticeMark(tone: notice.tone)
+                    Text(notice.text).fixedSize(horizontal: false, vertical: true).font(.role(.emphasis)).foregroundStyle(Ink.primary)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, Space.xl)
+                .padding(.vertical, Space.m)
                 .frame(minHeight: Self.queryRowHeight)
             } else {
                 content
@@ -109,8 +112,11 @@ struct LauncherView: View {
                         .fill(Fill.selected)
                         .overlay(RoundedRectangle(cornerRadius: Radius.m, style: .continuous).strokeBorder(Tint.light(Brand.glow), lineWidth: 1))
                         .shadow(color: Tint.light(Brand.glow), radius: 11)
+                } else if hoveredID == LauncherModel.aiRowID {
+                    hoverMark
                 }
             }
+            .onHover { hover(LauncherModel.aiRowID, $0) }
             .padding(.horizontal, Self.listPadding)
             .padding(.bottom, Space.xs)
             .contentShape(Rectangle())
@@ -126,8 +132,8 @@ struct LauncherView: View {
             if ai.isStreaming {
                 KeyCap(label: "esc"); Text("Stop")
             } else {
-                KeyCap(label: "↵"); Text(ai.isEmpty ? "Ask" : "Ask a Follow-Up")
-                if !ai.isEmpty {
+                KeyCap(label: "↵"); Text(ai.isEmpty ? "Ask" : ai.canRetry && model.query.isEmpty ? "Try Again" : "Ask a Follow-Up")
+                if ai.lastAnswer != nil {
                     KeyCap(label: "⌘").padding(.leading, Space.m); KeyCap(label: "C"); Text("Copy Answer")
                 }
             }
@@ -231,10 +237,10 @@ struct LauncherView: View {
         rowIDs.firstIndex(of: id).map { $0 + 1 }
     }
 
-    /// Rows further down are dimmer; the selected one is always full strength.
-    private func strength(of id: String) -> Double {
-        guard id != model.selectedID, let index = rowIDs.firstIndex(of: id) else { return 1 }
-        return index < 2 ? 1 : (index == 2 ? 0.75 : 0.5)
+    private var hoverMark: some View { RoundedRectangle(cornerRadius: Radius.m, style: .continuous).fill(Fill.card) }
+
+    private func hover(_ id: String, _ inside: Bool) {
+        if inside { hoveredID = id } else if hoveredID == id { hoveredID = nil }
     }
 
     private func row(_ command: Command) -> some View {
@@ -275,10 +281,12 @@ struct LauncherView: View {
                     .fill(Fill.selected)
                     .overlay(RoundedRectangle(cornerRadius: Radius.m, style: .continuous).strokeBorder(Tint.light(Brand.glow), lineWidth: 1))
                     .shadow(color: Tint.light(Brand.glow), radius: 11)
+            } else if hoveredID == command.id {
+                hoverMark
             }
         }
-        .opacity(strength(of: command.id))
         .contentShape(Rectangle())
+        .onHover { hover(command.id, $0) }
         .onTapGesture { onPick(command.id) }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -288,6 +296,10 @@ struct LauncherView: View {
         HStack(spacing: Space.xs) {
             KeyCap(label: "⌘")
             Text("and a number run that row")
+            if model.allowsAI, model.mode == .commands, model.query.isEmpty {
+                KeyCap(label: ".").padding(.leading, Space.m)
+                Text("Ask AI")
+            }
             Spacer()
             KeyCap(label: "↵")
             Text("Run")
@@ -299,6 +311,20 @@ struct LauncherView: View {
         .padding(.horizontal, Space.xl)
         .frame(height: Self.hintHeight)
         .background(Shade.soft)
+    }
+}
+
+/// The mark before a notice: whether it went well shows before the words are read.
+private struct NoticeMark: View {
+    let tone: NoticeTone
+
+    var body: some View {
+        switch tone {
+        case .done: Image(systemName: "checkmark.circle.fill").font(.role(.heading)).foregroundStyle(Status.success)
+        case .info: Image(systemName: "info.circle.fill").font(.role(.heading)).foregroundStyle(Status.info)
+        case .problem: Image(systemName: "exclamationmark.circle.fill").font(.role(.heading)).foregroundStyle(Status.warning)
+        case .working: Spinner()
+        }
     }
 }
 

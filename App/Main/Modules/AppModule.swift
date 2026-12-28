@@ -102,8 +102,8 @@ struct ModuleCommandLine {
     var targetApp: NSRunningApplication? { get }
     /// True while a global shortcut is running its command.
     var isFiringHotkey: Bool { get }
-    /// One line on screen, for a result or a failure.
-    func notify(_ text: String)
+    /// One line on screen, for a result or a failure. The tone picks its mark and how long it stays.
+    func notify(_ text: String, tone: NoticeTone)
     func openSettings(_ pane: SettingsPane?)
     /// A module's commands changed: the launcher and the shortcuts follow.
     func commandsChanged()
@@ -117,6 +117,11 @@ struct ModuleCommandLine {
     func menuBarAnchor() -> NSRect?
     /// Another module, when it is running.
     func module<M: AppModule>(_ type: M.Type) -> M?
+}
+
+extension ModuleHost {
+    /// Something could not be done, or needs the user.
+    func notify(_ text: String) { notify(text, tone: .problem) }
 }
 
 /// A line of the app menu.

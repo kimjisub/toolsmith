@@ -216,8 +216,9 @@ private final class SelectionView: NSView {
                 context.move(to: CGPoint(x: 0, y: pointer.y.rounded() + 0.5)); context.addLine(to: CGPoint(x: bounds.maxX, y: pointer.y.rounded() + 0.5))
                 context.strokePath()
             }
-            drawHint()
         }
+        // Also over a window that is lit: in window mode there almost always is one.
+        if dragStart == nil { drawHint() }
     }
 
     private func pill(_ text: String, size: CGFloat) -> (NSAttributedString, CGSize) {
