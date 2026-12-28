@@ -22,8 +22,21 @@ import ToolsmithKit
         #endif
         // The app itself has no business running as root.
         guard geteuid() != 0 else { exit(64) }
+        // One copy at a time. A trial (a development build with its own support folder) may run beside
+        // the user's app, but there is one trial at a time too.
+        let lockFile = SettingsStore.isTrial
+            ? FileManager.default.temporaryDirectory.appendingPathComponent("\(AppIdentity.bundleID).trial.lock")
+            : SettingsStore.supportDirectory.appendingPathComponent("running.lock")
+        instance = SingleInstance(lockFile: lockFile, patience: 5)
+        guard instance != nil else {
+            FileHandle.standardError.write(Data("\(AppIdentity.name) is already running; this copy quits.\n".utf8))
+            exit(75)
+        }
         ToolsmithApp.main()
     }
+
+    /// Held until the process ends.
+    nonisolated(unsafe) private static var instance: SingleInstance?
 }
 
 struct ToolsmithApp: App {

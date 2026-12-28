@@ -12,7 +12,7 @@ import ToolsmithKit
         summary: String(localized: "Keep the Mac awake, change its energy mode, and lock the screen and keys to clean them"),
         symbol: "switch.2", tint: .teal, permissions: [.accessibility],
         menuBarItems: [MenuBarItemDescriptor(id: "switches.menu", moduleID: screenID, title: String(localized: "Quick Switches"), symbol: "switch.2",
-                                             styles: [.icon], defaultVisible: true)])
+                                             styles: [.icon], defaultVisible: false)])
     var descriptor: ModuleDescriptor { Self.descriptor }
 
     private unowned let host: ModuleHost

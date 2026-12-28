@@ -110,6 +110,15 @@ public final class SettingsStore: ObservableObject {
     @Published public private(set) var settings: Settings
     private let fileURL: URL
 
+    /// A development build started with a support folder of its own, to try it beside the released app.
+    public static var isTrial: Bool {
+        #if TOOLSMITH_DEV
+        return !(ProcessInfo.processInfo.environment["TOOLSMITH_SUPPORT_DIR"] ?? "").isEmpty
+        #else
+        return false
+        #endif
+    }
+
     /// `~/Library/Application Support/<bundle id>/`. A development build started with
     /// `TOOLSMITH_SUPPORT_DIR` keeps everything (settings, histories) there instead, so trying it on a
     /// Mac that runs the released app never touches the released app's data.
