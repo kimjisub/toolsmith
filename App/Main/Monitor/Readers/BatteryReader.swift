@@ -95,16 +95,21 @@ enum BatteryReader {
     }
 
     /// The energy mode, from `pmset -g`. Spawns a process; call rarely, off the main thread.
-    static func energyMode() -> EnergyMode? {
+    static func energyMode() -> EnergyMode? { pmset(["-g"]).flatMap(EnergyMode.parse(pmset:)) }
+
+    /// The energy modes this Mac offers. Spawns a process, like `energyMode`.
+    static func energyModeChoices() -> [EnergyMode] { pmset(["-g", "cap"]).map(EnergyMode.choices(capabilities:)) ?? [] }
+
+    private static func pmset(_ arguments: [String]) -> String? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
-        process.arguments = ["-g"]
+        process.arguments = arguments
         let pipe = Pipe()
         process.standardOutput = pipe
         process.standardError = FileHandle.nullDevice
         guard (try? process.run()) != nil else { return nil }
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        return EnergyMode.parse(pmset: String(decoding: data, as: UTF8.self))
+        return String(decoding: data, as: UTF8.self)
     }
 }

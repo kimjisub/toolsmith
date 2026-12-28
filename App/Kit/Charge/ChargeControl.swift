@@ -16,7 +16,12 @@ public enum ChargeHelperIdentity {
     /// 2: sails and holds instead of leaving the adapter, drives macOS's own limit where the keys are
     /// gone, `setTopUp` and `setSailing` replaced `setPaused`.
     /// 3: macOS's limit read from powerd and lifted through the agent for a charge to 100%.
-    public static let version = 3
+    /// 4: `setEnergyMode`.
+    public static let version = 4
+    /// The oldest helper that controls charging as this app expects. A helper from before a later
+    /// addition keeps doing that; only the addition asks for the newer one.
+    public static let chargingVersion = 3
+    public static let energyModeVersion = 4
 
     /// A code signing requirement: this identifier, signed with our team's Developer ID.
     public static func requirement(identifier: String) -> String {
@@ -207,4 +212,7 @@ extension ChargeOutput: Codable {}
     func setTopUp(_ toppingUp: Bool, reply: @escaping (Data) -> Void)
     /// Charging on, adapter on, macOS's limit as it was before the helper: as the user left the Mac.
     func restoreDefaults(reply: @escaping (Data) -> Void)
+    /// macOS's energy mode (`EnergyMode`'s raw value) on the adapter or on the battery. Replies nil
+    /// when it is set, or why not. Version 4.
+    func setEnergyMode(_ mode: Int, onAdapter: Bool, reply: @escaping (String?) -> Void)
 }

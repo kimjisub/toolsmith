@@ -45,6 +45,11 @@ public struct Settings: Codable, Equatable {
     public var automaticUpdates: Bool = true
     /// Whether the network details ask Cloudflare for the address the internet sees.
     public var publicAddressLookup: Bool = true
+    /// How long keeping the Mac awake lasts when it is switched on, and whether the display stays on too.
+    public var awakeDuration: AwakeDuration = .forever
+    public var awakeKeepsDisplay: Bool = true
+    /// The Mac is being kept awake.
+    public var awakeSession: AwakeSession?
 
     public init() {}
 
@@ -75,6 +80,9 @@ public struct Settings: Codable, Equatable {
         onboardingStep = (try? container.decodeIfPresent(OnboardingStep.self, forKey: .onboardingStep)) ?? nil
         automaticUpdates = try container.decodeIfPresent(Bool.self, forKey: .automaticUpdates) ?? true
         publicAddressLookup = try container.decodeIfPresent(Bool.self, forKey: .publicAddressLookup) ?? true
+        awakeDuration = (try? container.decodeIfPresent(AwakeDuration.self, forKey: .awakeDuration)) ?? .forever
+        awakeKeepsDisplay = try container.decodeIfPresent(Bool.self, forKey: .awakeKeepsDisplay) ?? true
+        awakeSession = (try? container.decodeIfPresent(AwakeSession.self, forKey: .awakeSession)) ?? nil
         modules = (try? container.decodeIfPresent(ModuleSwitches.self, forKey: .modules)) ?? ModuleSwitches()
         if let layout = try? container.decodeIfPresent(MenuBarLayout.self, forKey: .menuBarLayout) {
             menuBarLayout = layout
@@ -101,6 +109,15 @@ public struct Settings: Codable, Equatable {
 public final class SettingsStore: ObservableObject {
     @Published public private(set) var settings: Settings
     private let fileURL: URL
+
+    /// A development build started with a support folder of its own, to try it beside the released app.
+    public static var isTrial: Bool {
+        #if TOOLSMITH_DEV
+        return !(ProcessInfo.processInfo.environment["TOOLSMITH_SUPPORT_DIR"] ?? "").isEmpty
+        #else
+        return false
+        #endif
+    }
 
     /// `~/Library/Application Support/<bundle id>/`. A development build started with
     /// `TOOLSMITH_SUPPORT_DIR` keeps everything (settings, histories) there instead, so trying it on a

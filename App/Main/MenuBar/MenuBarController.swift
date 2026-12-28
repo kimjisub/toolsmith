@@ -52,13 +52,15 @@ import ToolsmithKit
         let items = available
         let layout = environment.settings.settings.menuBarLayout
         let shown = layout.shown(items.map(\.descriptor))
-        shownIDs = shown.map(\.id)
+        shownIDs = AppEnvironment.staysOutOfTheWay ? [] : shown.map(\.id)
         let key = [layout.combined ? "combined" : "separate"] + shownIDs
         if key != builtFor {
             builtFor = key
             for slot in slots { NSStatusBar.system.removeStatusItem(slot.statusItem) }
             slots = []
-            if layout.combined {
+            if shownIDs.isEmpty {
+                // Nothing in the menu bar (a trial).
+            } else if layout.combined {
                 slots = [makeSlot(shownIDs, autosave: "\(AppIdentity.bundleID).icon")]
             } else {
                 // A new status item goes to the left of the ones already there: make the rightmost first.

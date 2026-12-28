@@ -150,6 +150,10 @@ final class ChargeService: NSObject, ChargeHelperProtocol {
         }
     }
 
+    func setEnergyMode(_ mode: Int, onAdapter: Bool, reply: @escaping (String?) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async { reply(EnergyModeWriter.set(mode, onAdapter: onAdapter)) }
+    }
+
     private func change(_ reply: @escaping (Data) -> Void, _ edit: @escaping (inout ChargeSettings) -> Void) {
         DispatchQueue.main.async {
             edit(&self.settings)

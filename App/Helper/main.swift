@@ -3,7 +3,8 @@ import ToolsmithKit
 
 // The app's administrator helper. launchd runs it as root (registered by the app through
 // SMAppService, approved by the user in System Settings → General → Login Items). It controls
-// battery charging and nothing else, and only for the app signed by the same team.
+// battery charging and sets macOS's energy mode, nothing else, and only for the app signed by the
+// same team.
 
 guard geteuid() == 0 else {
     FileHandle.standardError.write(Data("ToolsmithHelper runs only from launchd, as root.\n".utf8))

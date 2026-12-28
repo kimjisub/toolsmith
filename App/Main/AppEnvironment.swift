@@ -68,6 +68,10 @@ import ToolsmithKit
         hotkeys.onFire = { [weak self] id in self?.fire(id) }
     }
 
+    /// A trial leaves the menu bar and the shortcuts to the app the user works with, unless started
+    /// with `--menu-bar`.
+    static let staysOutOfTheWay = SettingsStore.isTrial && !CommandLine.arguments.contains("--menu-bar")
+
     /// Starts the modules that are switched on and puts the app in the menu bar.
     func launch() {
         // Before any module starts: a clipboard exclusion removed outside the app must not record a copy first.
@@ -200,7 +204,7 @@ import ToolsmithKit
     }
 
     private func applyHotkeys(_ table: HotkeyTable) {
-        guard !hotkeysSuspended else { return }
+        guard !hotkeysSuspended, !Self.staysOutOfTheWay else { return }
         let registrable = table.registrable(live: liveHotkeyIDs)
         failedHotkeys = hotkeys.apply(registrable)
         NSLog("hotkeys registered: %d, refused: %d", registrable.bindings.count - failedHotkeys.count, failedHotkeys.count)

@@ -93,7 +93,7 @@ extension ChargeModule {
         let status = charge.status
         var detail: String?
         if case .failed(let message) = charge.state { detail = message }
-        if case .outdated(let version) = charge.state { detail = "installed version \(version), this app needs \(ChargeHelperIdentity.version)" }
+        if case .outdated(let version) = charge.state { detail = "installed version \(version), this app needs \(ChargeHelperIdentity.chargingVersion)" }
         let report = ChargeReport(activity: snapshot?.activity.rawValue, summary: snapshot.map { ChargeSummary.headline($0, locale: english) },
                                   level: snapshot?.percent, onAdapter: snapshot?.onAdapter, limit: snapshot?.limit, sailing: snapshot?.sailing,
                                   helper: Self.helperName(charge.state), helperDetail: detail, method: status?.method?.rawValue,

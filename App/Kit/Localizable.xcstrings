@@ -1509,6 +1509,16 @@
         }
       }
     },
+    "Until Turned Off" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끌 때까지"
+          }
+        }
+      }
+    },
     "Value" : {
       "localizations" : {
         "ko" : {

@@ -15,6 +15,7 @@
             AudioModule(host: host),
             DisplayModule(host: host),
             ChargeModule(host: host),
+            SwitchesModule(host: host),
             ScreenTimeModule(host: host),
         ]
     }
