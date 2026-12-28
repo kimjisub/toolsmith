@@ -45,6 +45,11 @@ public struct Settings: Codable, Equatable {
     public var automaticUpdates: Bool = true
     /// Whether the network details ask Cloudflare for the address the internet sees.
     public var publicAddressLookup: Bool = true
+    /// How long keeping the Mac awake lasts when it is switched on, and whether the display stays on too.
+    public var awakeDuration: AwakeDuration = .forever
+    public var awakeKeepsDisplay: Bool = true
+    /// The Mac is being kept awake.
+    public var awakeSession: AwakeSession?
 
     public init() {}
 
@@ -75,6 +80,9 @@ public struct Settings: Codable, Equatable {
         onboardingStep = (try? container.decodeIfPresent(OnboardingStep.self, forKey: .onboardingStep)) ?? nil
         automaticUpdates = try container.decodeIfPresent(Bool.self, forKey: .automaticUpdates) ?? true
         publicAddressLookup = try container.decodeIfPresent(Bool.self, forKey: .publicAddressLookup) ?? true
+        awakeDuration = (try? container.decodeIfPresent(AwakeDuration.self, forKey: .awakeDuration)) ?? .forever
+        awakeKeepsDisplay = try container.decodeIfPresent(Bool.self, forKey: .awakeKeepsDisplay) ?? true
+        awakeSession = (try? container.decodeIfPresent(AwakeSession.self, forKey: .awakeSession)) ?? nil
         modules = (try? container.decodeIfPresent(ModuleSwitches.self, forKey: .modules)) ?? ModuleSwitches()
         if let layout = try? container.decodeIfPresent(MenuBarLayout.self, forKey: .menuBarLayout) {
             menuBarLayout = layout

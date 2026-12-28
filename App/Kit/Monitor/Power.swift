@@ -106,8 +106,23 @@ public struct BatteryInfo: Equatable, Sendable {
 }
 
 /// The energy mode chosen in System Settings → Battery.
-public enum EnergyMode: Int, Sendable {
+public enum EnergyMode: Int, CaseIterable, Sendable {
     case automatic = 0, low = 1, high = 2
+
+    /// The modes this Mac offers, from `pmset -g cap`; empty when it has none to choose.
+    public static func choices(capabilities output: String) -> [EnergyMode] {
+        let words = Set(output.split(whereSeparator: \.isWhitespace))
+        guard words.contains("lowpowermode") else { return [] }
+        return words.contains("highpowermode") ? [.automatic, .low, .high] : [.automatic, .low]
+    }
+
+    /// What `pmset` is told to put this mode on, for one power source only: System Settings keeps
+    /// one mode for the adapter and one for the battery. nil when the Mac does not offer the mode.
+    public func pmsetArguments(onAdapter: Bool, choices: [EnergyMode]) -> [String]? {
+        guard choices.contains(self) else { return nil }
+        // Macs without High Power know only the older switch.
+        return [onAdapter ? "-c" : "-b", choices.contains(.high) ? "powermode" : "lowpowermode", String(rawValue)]
+    }
 
     public var label: String {
         switch self {

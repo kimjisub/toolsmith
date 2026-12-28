@@ -90,6 +90,7 @@ import ToolsmithKit
 
     /// Whether the helper is registered and allowed to run (Login Items approval given).
     var helperEnabled: Bool { service.status == .enabled }
+    var helperNeedsApproval: Bool { service.status == .requiresApproval }
 
     func install() {
         guard CodeSigning.isSignedByAppTeam else { state = .unsupportedBuild; return }
@@ -182,12 +183,42 @@ import ToolsmithKit
         call({ $0.setTopUp(on, reply: $1) }, then: done)
     }
 
+    // MARK: The energy mode, which the same helper sets (see `EnergyController`)
+
+    /// The running helper's version, or nil when it does not answer.
+    func helperVersion() async -> Int? {
+        await ask { helper, answer in
+            helper.status { data in answer((try? JSONDecoder().decode(ChargeStatus.self, from: data))?.version) }
+        } failed: { _ in nil }
+    }
+
+    /// nil when it is set, or why not.
+    func setEnergyMode(_ mode: EnergyMode, onAdapter: Bool) async -> String? {
+        await ask { helper, answer in
+            helper.setEnergyMode(mode.rawValue, onAdapter: onAdapter, reply: answer)
+        } failed: { $0 }
+    }
+
+    /// One call to the helper, answered by its reply or by the connection's failure, whichever comes.
+    private func ask<Answer: Sendable>(_ send: (ChargeHelperProtocol, @escaping (Answer) -> Void) -> Void,
+                                       failed: @escaping (String) -> Answer) async -> Answer {
+        let connection = self.connection ?? makeConnection()
+        return await withCheckedContinuation { continuation in
+            let proxy = connection.remoteObjectProxyWithErrorHandler { continuation.resume(returning: failed($0.localizedDescription)) }
+            guard let helper = proxy as? ChargeHelperProtocol else {
+                continuation.resume(returning: failed(""))
+                return
+            }
+            send(helper) { continuation.resume(returning: $0) }
+        }
+    }
+
     // MARK: The helper
 
     private func helperReported(_ status: ChargeStatus?) {
         self.status = status
         guard let status else { return }
-        if status.version < ChargeHelperIdentity.version {
+        if status.version < ChargeHelperIdentity.chargingVersion {
             state = .outdated(status.version)
             snapshot = nil
             return

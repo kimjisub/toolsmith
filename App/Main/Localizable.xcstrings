@@ -851,6 +851,16 @@
         }
       }
     },
+    "Allow the helper in System Settings → Login Items." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 설정 → 로그인 항목에서 도우미를 허용해 주세요."
+          }
+        }
+      }
+    },
     "Allowed" : {
       "localizations" : {
         "ko" : {
@@ -1121,6 +1131,26 @@
         }
       }
     },
+    "Awake until %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@까지 깨어 있습니다"
+          }
+        }
+      }
+    },
+    "Awake until you turn it off" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끌 때까지 깨어 있습니다"
+          }
+        }
+      }
+    },
     "Back" : {
       "localizations" : {
         "ko" : {
@@ -1217,6 +1247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "배터리 −%@"
+          }
+        }
+      }
+    },
+    "Black screen, locked keyboard" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면을 검게 하고 키보드를 잠급니다"
           }
         }
       }
@@ -1513,6 +1553,26 @@
         }
       }
     },
+    "Changing it needs the administrator helper." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바꾸려면 관리자 도우미가 필요합니다."
+          }
+        }
+      }
+    },
+    "Changing the energy mode needs the helper. Set it up in Settings → Quick Switches." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에너지 모드를 바꾸려면 도우미가 필요합니다. 설정 → 빠른 스위치에서 설치하세요."
+          }
+        }
+      }
+    },
     "Charge" : {
       "localizations" : {
         "ko" : {
@@ -1675,6 +1735,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "켜 둔 기능이 메뉴 막대에 무엇을 보일지 고릅니다. 위가 메뉴 막대의 왼쪽입니다. 항목을 누르면 그 기능이 열리고, 오른쪽 클릭하면 앱 메뉴가 열립니다."
+          }
+        }
+      }
+    },
+    "Clean Screen" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 청소"
           }
         }
       }
@@ -1935,6 +2005,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사하지 않고 닫기"
+          }
+        }
+      }
+    },
+    "Closing the lid still puts a MacBook to sleep. Keeping awake goes on when the app reopens and ends when the Mac restarts." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맥북은 덮개를 닫으면 그래도 잠듭니다. 잠자기 방지는 앱이 다시 열려도 이어지고, 맥을 재시동하면 끝납니다."
           }
         }
       }
@@ -2293,6 +2373,16 @@
         }
       }
     },
+    "Couldn’t change the energy mode. Try again, or change it in System Settings → Battery." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에너지 모드를 바꾸지 못했습니다. 다시 시도하거나 시스템 설정 → 배터리에서 바꾸세요."
+          }
+        }
+      }
+    },
     "Couldn’t check: %@ Will try again at the next check." : {
       "localizations" : {
         "ko" : {
@@ -2431,6 +2521,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "도우미를 설치하지 못했습니다: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t keep the Mac awake." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠자기를 막지 못했습니다."
           }
         }
       }
@@ -2941,6 +3041,16 @@
         }
       }
     },
+    "Duration" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유지 시간"
+          }
+        }
+      }
+    },
     "Each is drawn at its size on a HiDPI virtual display that the monitor shows. Scaling stops when the feature is turned off and starts again when it is turned on." : {
       "localizations" : {
         "ko" : {
@@ -3007,6 +3117,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "에너지 모드"
+          }
+        }
+      }
+    },
+    "Energy Mode: Automatic" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에너지 모드: 자동"
+          }
+        }
+      }
+    },
+    "Energy Mode: High Power" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에너지 모드: 고성능"
+          }
+        }
+      }
+    },
+    "Energy Mode: Low Power" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에너지 모드: 저전력"
+          }
+        }
+      }
+    },
+    "Energy mode: %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에너지 모드: %@"
           }
         }
       }
@@ -3481,6 +3631,16 @@
         }
       }
     },
+    "Hold esc for 2 seconds to finish" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝내려면 esc를 2초 동안 누르세요"
+          }
+        }
+      }
+    },
     "Hottest of %lld sensors" : {
       "localizations" : {
         "en" : {
@@ -3765,6 +3925,26 @@
         }
       }
     },
+    "Keep Awake" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠자기 방지"
+          }
+        }
+      }
+    },
+    "Keep Awake for 1 Hour" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1시간 동안 잠자기 방지"
+          }
+        }
+      }
+    },
     "Keep Changes" : {
       "localizations" : {
         "ko" : {
@@ -3805,6 +3985,26 @@
         }
       }
     },
+    "Keep the Display On Too" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면도 켜 두기"
+          }
+        }
+      }
+    },
+    "Keep the Mac awake, change its energy mode, and lock the screen and keys to clean them" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맥이 잠들지 않게 하고, 에너지 모드를 바꾸고, 화면과 키보드를 잠그고 닦습니다"
+          }
+        }
+      }
+    },
     "Keep this size on %@? It goes back in %lld s." : {
       "localizations" : {
         "en" : {
@@ -3817,6 +4017,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 해상도를 유지할까요? %2$lld초 뒤 원래대로 돌아갑니다."
+          }
+        }
+      }
+    },
+    "Keeping the Mac awake" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠자기 방지 중"
           }
         }
       }
@@ -5002,6 +5212,26 @@
         }
       }
     },
+    "On the battery" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배터리 사용 중"
+          }
+        }
+      }
+    },
+    "On the power adapter" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전원 어댑터 사용 중"
+          }
+        }
+      }
+    },
     "One key\nfor everything" : {
       "localizations" : {
         "ko" : {
@@ -5649,6 +5879,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "훑어보기"
+          }
+        }
+      }
+    },
+    "Quick Switches" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빠른 스위치"
           }
         }
       }
@@ -6523,6 +6763,16 @@
         }
       }
     },
+    "Sleeps as set in macOS" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 설정대로 잠듭니다"
+          }
+        }
+      }
+    },
     "Snippets" : {
       "localizations" : {
         "ko" : {
@@ -6593,6 +6843,16 @@
         }
       }
     },
+    "Start" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작"
+          }
+        }
+      }
+    },
     "Stop" : {
       "localizations" : {
         "ko" : {
@@ -6609,6 +6869,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GIF 끝내기"
+          }
+        }
+      }
+    },
+    "Stop Keeping Awake" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠자기 방지 끄기"
           }
         }
       }
@@ -6843,6 +7113,26 @@
         }
       }
     },
+    "The Mac may sleep again." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 맥이 잠들 수 있습니다."
+          }
+        }
+      }
+    },
+    "The Mac may sleep again. The time you set is up." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정한 시간이 지나 이제 맥이 잠들 수 있습니다."
+          }
+        }
+      }
+    },
     "The Shelf Is Empty" : {
       "localizations" : {
         "ko" : {
@@ -7055,6 +7345,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 맥에서 키를 지웠습니다."
+          }
+        }
+      }
+    },
+    "The keyboard is locked. It unlocks by itself after 5 minutes." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키보드가 잠겨 있습니다. 5분이 지나면 저절로 풀립니다."
           }
         }
       }
@@ -7345,6 +7645,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 빌드에는 팬 조절이 없습니다."
+          }
+        }
+      }
+    },
+    "This build of the app can’t change the energy mode." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 빌드에서는 에너지 모드를 바꿀 수 없습니다."
           }
         }
       }
@@ -7997,6 +8307,16 @@
         }
       }
     },
+    "Volume, brightness and shortcuts like ⌘Tab still work. Allow Accessibility to lock them too." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음량, 밝기, ⌘Tab 같은 단축키는 그대로 동작합니다. 손쉬운 사용을 허용하면 함께 잠깁니다."
+          }
+        }
+      }
+    },
     "Waiting for approval" : {
       "localizations" : {
         "ko" : {
@@ -8123,6 +8443,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "끄면 항목마다 따로 칸이 됩니다"
+          }
+        }
+      }
+    },
+    "When off, the display may turn off while the Mac keeps working" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끄면 맥은 계속 일하고 화면은 꺼질 수 있습니다"
           }
         }
       }
@@ -8414,6 +8744,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS가 다른 앱에서 복사한 내용을 읽지 못하게 막고 있습니다. 시스템 설정 → 개인정보 보호 및 보안 → 다른 앱에서 붙여넣기에서 %@를 「허용」으로 바꿔 주세요."
+          }
+        }
+      }
+    },
+    "macOS keeps one mode for the power adapter and one for the battery. This changes the one in use now. The administrator helper that keeps the charge limit sets it." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS는 전원 어댑터용과 배터리용 모드를 따로 둡니다. 여기서는 지금 쓰는 전원의 모드를 바꿉니다. 충전 제한을 맡는 관리자 도우미가 바꿉니다."
           }
         }
       }
